@@ -9,6 +9,8 @@
    - `src/app/api/**`: Thin Route Handlers — HTTP parsing, auth guards, error-to-HTTP mapping, and status codes only.
    - `src/server/services/*`: Business orchestration, ownership/tenant checks, and database transactions (`getDb().transaction(...)`).
    - `src/server/db/*`: Drizzle ORM schema and `pg` Pool client (`server-only`).
+     - Place each database table in its own dedicated file under `src/server/db/schema/` (only tightly related tables/enums may share a file) and re-export all tables from `src/server/db/schema/index.ts`.
+     - Always derive select and insert model types using `type InferSelectModel` and `type InferInsertModel` from `drizzle-orm` (never `$inferSelect` / `$inferInsert`).
 3. **Money, Weights, Dates & Idempotency:**
    - Store and calculate all monetary values in **integer paise** (`Paise`), never floating-point rupees.
    - Store split weights in **integer basis points** (`5000` = `0.5`).

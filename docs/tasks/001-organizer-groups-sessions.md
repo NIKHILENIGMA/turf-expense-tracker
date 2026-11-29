@@ -2,9 +2,9 @@
 
 - **Feature ID:** `FEAT-01`
 - **Phase / Priority:** `Phase 1: MVP Core / P0`
-- **Status:** `Planned` *(`implement` sets `In Progress` when TASK-01 starts and `Completed` when all microtasks are `COMPLETED`)*
+- **Status:** `In Progress` *(`implement` sets `In Progress` when TASK-01 starts and `Completed` when all microtasks are `COMPLETED`)*
 - **Derived From:** [`docs/PRD.md`](../PRD.md), [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md)
-- **Started:** `—`
+- **Started:** `2026-11-29`
 - **Completed:** `—`
 
 ---
@@ -106,7 +106,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
 
 | Task | Layer | Title | Status |
 |---|---|---|---|
-| `TASK-01` | Data Layer | Better-Auth Drizzle Schema (`user`, `session`, `account`, `verification`) | `TO_DO` |
+| `TASK-01` | Data Layer | Better-Auth Drizzle Schema (`user`, `session`, `account`, `verification`) | `COMPLETED` |
 | `TASK-02` | Data Layer | `groups` & `players` Drizzle Schema | `TO_DO` |
 | `TASK-03` | Data Layer | `sessions`, `expense_items` & `session_shares` Drizzle Schema | `TO_DO` |
 | `TASK-04` | Data Layer | Generate & Apply Initial Drizzle SQL Migration | `TO_DO` |
@@ -138,7 +138,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
   2. `src/server/db/schema/index.ts`
 - **Description:** Define Better-Auth's `user` (extended with nullable `upiVpa` and `upiPayeeName`), `session`, `account`, and `verification` tables in PostgreSQL via Drizzle `pgTable`, and export them from `schema/index.ts`.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-02` [Data Layer]: `groups` & `players` Drizzle Schema
 - **Target Files (2):**
