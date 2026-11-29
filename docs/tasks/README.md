@@ -1,0 +1,25 @@
+# Project Master Task & Slice Index (`docs/tasks/`)
+
+> **Master Execution Index:**
+> - This `README.md` is the single source of truth tracking all product features from [`docs/PRD.md`](../PRD.md) and [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md).
+> - Each feature has a dedicated vertical slice file (`001-<slug>.md`, `002-<slug>.md`, ...).
+> - **The 1–3 File Rule:** Never edit 10–12 files at once. When implementing, open only the active `00X-<slug>.md` and execute one atomic microtask (`TASK-01`, `TASK-02`, ...) at a time with instant verification.
+> - **Slice Statuses:** `Not Sliced` ➔ `Planned` ➔ `In Progress` ➔ `Completed`. `slice` sets `Not Sliced` / `Planned`; `implement` sets `In Progress` / `Completed`. **Only one slice may be `In Progress` at a time.**
+
+## Master Execution Index
+
+| Slice # | Slice File | Feature ID | Phase | Priority | Status | Started | Completed | Summary |
+|---|---|---|---|---|---|---|---|---|
+| `001` | [001-organizer-groups-sessions.md](./001-organizer-groups-sessions.md) | `FEAT-01` | Phase 1: MVP Core | **P0** | `Planned` | — | — | Organizer sign-in (Better-Auth), mandatory UPI VPA onboarding, group & player roster management, and itemized draft session builder |
+| — | — | `FEAT-02` | Phase 1: MVP Core | **P0** | `Not Sliced` | — | — | Weighted split engine (FULL / STUDENT / CUSTOM), deterministic largest-remainder rounding, preview-split & session publish |
+| — | — | `FEAT-03` | Phase 1: MVP Core | **P0** | `Not Sliced` | — | — | Public session link `/s/[slug]`, pre-filled `upi://pay` deep link + QR fallback, and anonymous "I've Paid" claim submission |
+| — | — | `FEAT-04` | Phase 1: MVP Core | **P0** | `Not Sliced` | — | — | Organizer verification queue (Approve / Edit / Reject), direct cash/UPI recording with `received_at`, and append-only reversals |
+| — | — | `FEAT-05` | Phase 1: MVP Core | **P0** | `Not Sliced` | — | — | FIFO auto-settlement across oldest unpaid shares, player credit wallet, and per-player ledger breakdown |
+| — | — | `FEAT-06` | Phase 2: Fast-Follow | **P1** | `Not Sliced` | — | — | Paying for friends (multi-player payment allocation across selected beneficiaries) |
+| — | — | `FEAT-07` | Phase 2: Fast-Follow | **P1** | `Not Sliced` | — | — | 1-tap personalized and group WhatsApp (`wa.me`) payment reminders |
+| — | — | `FEAT-08` | Phase 2: Fast-Follow | **P1** | `Not Sliced` | — | — | Public cross-session player dues summary page with "Pay total due" UPI link |
+| — | — | `FEAT-09` | Phase 2: Fast-Follow | **P1** | `Not Sliced` | — | — | One-time guest players with optional "brought by" attribution and promote-to-player flow |
+| — | — | `FEAT-10` | Phase 3: Backlog | **P2** | `Not Sliced` | — | — | Co-organizers / shared group admin with approval audit attribution |
+| — | — | `FEAT-11` | Phase 3: Backlog | **P2** | `Not Sliced` | — | — | Monthly spend & recovery reports with CSV export |
+| — | — | `FEAT-12` | Phase 3: Backlog | **P2** | `Not Sliced` | — | — | Recurring session templates pre-filled with regular attendees |
+| — | — | `FEAT-13` | Phase 3: Backlog | **P2** | `Not Sliced` | — | — | Payment-gateway auto-verification via Razorpay/UPI webhooks |
