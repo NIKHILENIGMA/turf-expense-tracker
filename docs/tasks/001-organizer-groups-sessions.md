@@ -107,7 +107,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
 | Task | Layer | Title | Status |
 |---|---|---|---|
 | `TASK-01` | Data Layer | Better-Auth Drizzle Schema (`user`, `session`, `account`, `verification`) | `COMPLETED` |
-| `TASK-02` | Data Layer | `groups` & `players` Drizzle Schema | `TO_DO` |
+| `TASK-02` | Data Layer | `groups` & `players` Drizzle Schema | `COMPLETED` |
 | `TASK-03` | Data Layer | `sessions`, `expense_items` & `session_shares` Drizzle Schema | `TO_DO` |
 | `TASK-04` | Data Layer | Generate & Apply Initial Drizzle SQL Migration | `TO_DO` |
 | `TASK-05` | Auth & Security | Better-Auth Config, Dev Magic Link & `requireOrganizer()` Guard | `TO_DO` |
@@ -146,7 +146,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
   2. `src/server/db/schema/index.ts`
 - **Description:** Define `playerTierEnum` (`FULL`, `STUDENT`, `CUSTOM`), `groups` table (`defaultStudentWeightBp` check `3000..7000`, unique `publicSlug`), and `players` table (partial unique indexes for one organizer per group and unique active phone per group, `creditBalancePaise >= 0`, self-referencing `broughtByPlayerId`), and re-export from `schema/index.ts`.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-03` [Data Layer]: `sessions`, `expense_items` & `session_shares` Drizzle Schema
 - **Target Files (2):**
