@@ -1,0 +1,47 @@
+{
+  "version": 2,
+  "skills": {
+    "architect": {
+      "source": "NIKHILENIGMA/skills",
+      "commit": "14e5ce2b663f5b0009f026c3dfb5ff4ecdd5f42e",
+      "sourceType": "github",
+      "skillPath": "skills/architect/SKILL.md",
+      "computedHash": "a08b44f09fbcc5453a476d8ae793d5335699b40956682dedb423df39224bc460"
+    },
+    "designer": {
+      "source": "NIKHILENIGMA/skills",
+      "commit": "14e5ce2b663f5b0009f026c3dfb5ff4ecdd5f42e",
+      "sourceType": "github",
+      "skillPath": "skills/designer/SKILL.md",
+      "computedHash": "3d95dcf539867dfbbf943b3f81c1b552bbc3ed1a40c24e65f7973cc7e0a307e8"
+    },
+    "implement": {
+      "source": "NIKHILENIGMA/skills",
+      "commit": "14e5ce2b663f5b0009f026c3dfb5ff4ecdd5f42e",
+      "sourceType": "github",
+      "skillPath": "skills/implement/SKILL.md",
+      "computedHash": "a80df1c5901842535812998737aa436782dc5ef527fa3d1f1531fe22d3a36cca"
+    },
+    "requirements": {
+      "source": "NIKHILENIGMA/skills",
+      "commit": "14e5ce2b663f5b0009f026c3dfb5ff4ecdd5f42e",
+      "sourceType": "github",
+      "skillPath": "skills/requirements/SKILL.md",
+      "computedHash": "873c473dc56a4aa5846ed1a24ba67c650eba6bbda94b4f08c6041f1a670359cd"
+    },
+    "scaffold": {
+      "source": "NIKHILENIGMA/skills",
+      "commit": "14e5ce2b663f5b0009f026c3dfb5ff4ecdd5f42e",
+      "sourceType": "github",
+      "skillPath": "skills/scaffold/SKILL.md",
+      "computedHash": "7536f7f592b4c059495ea561b64042ac75eab9e56c8c0dbc0aba01daa81c06bc"
+    },
+    "slice": {
+      "source": "NIKHILENIGMA/skills",
+      "commit": "14e5ce2b663f5b0009f026c3dfb5ff4ecdd5f42e",
+      "sourceType": "github",
+      "skillPath": "skills/slice/SKILL.md",
+      "computedHash": "00e0bae6d558a9b3c9f68db326ea580d81c09764a6a4b5cb1114655486e69ffd"
+    }
+  }
+}
