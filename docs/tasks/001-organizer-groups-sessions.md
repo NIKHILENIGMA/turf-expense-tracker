@@ -112,7 +112,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
 | `TASK-04` | Data Layer | Generate & Apply Initial Drizzle SQL Migration | `COMPLETED` |
 | `TASK-05` | Auth & Security | Better-Auth Config, Dev Magic Link & `requireOrganizer()` Guard | `COMPLETED` |
 | `TASK-06` | Contracts | Organizer Profile & Group Zod Contracts | `COMPLETED` |
-| `TASK-07` | Contracts | Player Roster Zod Contracts & Phone Normalizer | `TO_DO` |
+| `TASK-07` | Contracts | Player Roster Zod Contracts & Phone Normalizer | `COMPLETED` |
 | `TASK-08` | Contracts | Session, Expense Item & Attendee Zod Contracts | `TO_DO` |
 | `TASK-09` | Service | Organizer Profile & Group Service + Unit Tests | `TO_DO` |
 | `TASK-10` | Service | Player Roster Service + Unit Tests | `TO_DO` |
@@ -186,7 +186,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
   1. `src/contracts/players.ts`
 - **Description:** Implement `normalizeIndianPhone()` (strips whitespace/`+91`/`0`, validates `^[6-9]\d{9}$`), plus `CreatePlayerInput`, `UpdatePlayerInput`, and `PlayerDto` schemas enforcing `defaultCustomPaise > 0` when `defaultTier === 'CUSTOM'`.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-08` [Contracts]: Session, Expense Item & Attendee Zod Contracts
 - **Target Files (1):**
