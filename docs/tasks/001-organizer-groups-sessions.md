@@ -110,7 +110,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
 | `TASK-02` | Data Layer | `groups` & `players` Drizzle Schema | `COMPLETED` |
 | `TASK-03` | Data Layer | `sessions`, `expense_items` & `session_shares` Drizzle Schema | `COMPLETED` |
 | `TASK-04` | Data Layer | Generate & Apply Initial Drizzle SQL Migration | `COMPLETED` |
-| `TASK-05` | Auth & Security | Better-Auth Config, Dev Magic Link & `requireOrganizer()` Guard | `TO_DO` |
+| `TASK-05` | Auth & Security | Better-Auth Config, Dev Magic Link & `requireOrganizer()` Guard | `COMPLETED` |
 | `TASK-06` | Contracts | Organizer Profile & Group Zod Contracts | `TO_DO` |
 | `TASK-07` | Contracts | Player Roster Zod Contracts & Phone Normalizer | `TO_DO` |
 | `TASK-08` | Contracts | Session, Expense Item & Attendee Zod Contracts | `TO_DO` |
@@ -171,7 +171,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
   3. `src/app/api/auth/[...all]/route.ts`
 - **Description:** Install `better-auth` and `resend`. Extend `src/env.ts` with `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, optional `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`, and optional `RESEND_API_KEY`. Configure Better-Auth with Drizzle adapter, magic-link plugin (sends via Resend when key is present; logs link to console in dev when empty), conditional Google provider, and export `requireOrganizer()` helper. Mount `/api/auth/[...all]`.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-06` [Contracts]: Organizer Profile & Group Zod Contracts
 - **Target Files (2):**
