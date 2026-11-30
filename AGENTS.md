@@ -24,6 +24,7 @@ Agents must read and obey all files in `docs/rules/` before modifying code:
 - Execute strictly **one microtask (`TASK-XX`) at a time** from the active `docs/tasks/00X-<slug>.md` slice.
 - Never touch more than the **1–3 target files** declared in `TASK-XX` without following the 4th-File Deviation Protocol.
 - Never commit without explicit developer approval.
+- **Zod v4 Syntax:** This project uses **Zod v4** (`zod@^4`). Always use v4 top-level format validators (`z.email()`, `z.uuid()`, `z.cuid()`, `z.url()`, `z.iso.datetime()`, `z.iso.date()`, etc.) — never deprecated v3 chained methods (`z.string().email()`, `z.string().uuid()`, `z.string().url()`, `z.string().datetime()`).
 
 <!-- BEGIN:nextjs-agent-rules -->
 

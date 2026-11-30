@@ -111,7 +111,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
 | `TASK-03` | Data Layer | `sessions`, `expense_items` & `session_shares` Drizzle Schema | `COMPLETED` |
 | `TASK-04` | Data Layer | Generate & Apply Initial Drizzle SQL Migration | `COMPLETED` |
 | `TASK-05` | Auth & Security | Better-Auth Config, Dev Magic Link & `requireOrganizer()` Guard | `COMPLETED` |
-| `TASK-06` | Contracts | Organizer Profile & Group Zod Contracts | `TO_DO` |
+| `TASK-06` | Contracts | Organizer Profile & Group Zod Contracts | `COMPLETED` |
 | `TASK-07` | Contracts | Player Roster Zod Contracts & Phone Normalizer | `TO_DO` |
 | `TASK-08` | Contracts | Session, Expense Item & Attendee Zod Contracts | `TO_DO` |
 | `TASK-09` | Service | Organizer Profile & Group Service + Unit Tests | `TO_DO` |
@@ -179,7 +179,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
   2. `src/contracts/groups.ts`
 - **Description:** Define Zod schemas and inferred DTO types for `UpdateMeInput` (UPI VPA regex validation, payee name, display name) and `CreateGroupInput` / `GroupSummaryDto` (`defaultStudentWeightBp` 3000–7000, default 5000).
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-07` [Contracts]: Player Roster Zod Contracts & Phone Normalizer
 - **Target Files (1):**
