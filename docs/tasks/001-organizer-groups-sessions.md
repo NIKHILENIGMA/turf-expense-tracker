@@ -115,7 +115,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
 | `TASK-07` | Contracts | Player Roster Zod Contracts & Phone Normalizer | `COMPLETED` |
 | `TASK-08` | Contracts | Session, Expense Item & Attendee Zod Contracts | `COMPLETED` |
 | `TASK-09` | Service | Organizer Profile & Group Service + Unit Tests | `COMPLETED` |
-| `TASK-10` | Service | Player Roster Service + Unit Tests | `TO_DO` |
+| `TASK-10` | Service | Player Roster Service + Unit Tests | `COMPLETED` |
 | `TASK-11` | Service | Draft Session & Itemized Expense Service + Unit Tests | `TO_DO` |
 | `TASK-12` | API Infra | Typed HTTP Error-to-Response Mapper | `TO_DO` |
 | `TASK-13` | API Routes | `/api/v1/me` & `/api/v1/groups` Route Handlers | `TO_DO` |
@@ -209,7 +209,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
   2. `tests/unit/players-contracts.test.ts`
 - **Description:** Implement `listGroupPlayers`, `createPlayer` (normalizes phone, maps Postgres unique violation to `409 PLAYER_PHONE_EXISTS`), `updatePlayer`, and `archivePlayer` (soft delete; blocks archiving organizer row with `422 CANNOT_ARCHIVE_ORGANIZER`), all enforcing tenant ownership. Add unit tests for phone normalization and custom-tier validation.
 - **Verification Command:** `pnpm test tests/unit/players-contracts.test.ts && pnpm typecheck`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-11` [Service]: Draft Session & Itemized Expense Service + Unit Tests
 - **Target Files (2):**
