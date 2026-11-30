@@ -108,7 +108,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
 |---|---|---|---|
 | `TASK-01` | Data Layer | Better-Auth Drizzle Schema (`user`, `session`, `account`, `verification`) | `COMPLETED` |
 | `TASK-02` | Data Layer | `groups` & `players` Drizzle Schema | `COMPLETED` |
-| `TASK-03` | Data Layer | `sessions`, `expense_items` & `session_shares` Drizzle Schema | `TO_DO` |
+| `TASK-03` | Data Layer | `sessions`, `expense_items` & `session_shares` Drizzle Schema | `COMPLETED` |
 | `TASK-04` | Data Layer | Generate & Apply Initial Drizzle SQL Migration | `TO_DO` |
 | `TASK-05` | Auth & Security | Better-Auth Config, Dev Magic Link & `requireOrganizer()` Guard | `TO_DO` |
 | `TASK-06` | Contracts | Organizer Profile & Group Zod Contracts | `TO_DO` |
@@ -154,7 +154,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
   2. `src/server/db/schema/index.ts`
 - **Description:** Define enums (`sessionStatusEnum`, `expenseCategoryEnum`, `shareStatusEnum`) and tables `sessions`, `expense_items`, and `session_shares` with all CHECK constraints, indexes, and foreign keys per Section 2, and re-export from `schema/index.ts`.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-04` [Data Layer]: Generate & Apply Initial Drizzle SQL Migration
 - **Target Files (2):**
