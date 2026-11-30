@@ -113,7 +113,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
 | `TASK-05` | Auth & Security | Better-Auth Config, Dev Magic Link & `requireOrganizer()` Guard | `COMPLETED` |
 | `TASK-06` | Contracts | Organizer Profile & Group Zod Contracts | `COMPLETED` |
 | `TASK-07` | Contracts | Player Roster Zod Contracts & Phone Normalizer | `COMPLETED` |
-| `TASK-08` | Contracts | Session, Expense Item & Attendee Zod Contracts | `TO_DO` |
+| `TASK-08` | Contracts | Session, Expense Item & Attendee Zod Contracts | `COMPLETED` |
 | `TASK-09` | Service | Organizer Profile & Group Service + Unit Tests | `TO_DO` |
 | `TASK-10` | Service | Player Roster Service + Unit Tests | `TO_DO` |
 | `TASK-11` | Service | Draft Session & Itemized Expense Service + Unit Tests | `TO_DO` |
@@ -193,7 +193,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
   1. `src/contracts/sessions.ts`
 - **Description:** Define `ExpenseItemInput`, `AttendeeInput`, `CreateSessionInput`, `UpdateSessionInput`, and `SessionDetailDto` Zod schemas using integer paise (`unitCostPaise > 0`, `quantity 1..999`, `durationMin 30..480`, `studentWeightBp 3000..7000`).
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-09` [Service]: Organizer Profile & Group Service + Unit Tests
 - **Target Files (2):**
