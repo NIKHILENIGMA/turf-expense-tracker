@@ -1,0 +1,61 @@
+# Project Development Memory (`docs/MEMORY.md`)
+
+> **Purpose:** Living handoff log for both developers and new AI agents. Read this alongside [`AGENTS.md`](../AGENTS.md), [`docs/PRD.md`](./PRD.md), [`docs/ARCHITECTURE.md`](./ARCHITECTURE.md), and [`docs/tasks/README.md`](./tasks/README.md) to get instant context on what is already built, conventions agreed upon during reviews, and what comes next.
+>
+> **Last Updated:** `2026-11-30 17:37 IST (+05:30)`
+
+---
+
+## Current Handoff Snapshot
+
+- **Active Slice:** `Slice 001` — Organizer Account, Group Roster & Itemized Session Builder (`FEAT-01`) in [`docs/tasks/001-organizer-groups-sessions.md`](./tasks/001-organizer-groups-sessions.md)
+- **Progress:** **8 / 23 microtasks completed** (`TASK-01` through `TASK-08` committed on `main`)
+- **Next Microtask:** **`TASK-09`** — Organizer Profile & Group Service + Unit Tests (`src/server/services/groups.service.ts`, `tests/unit/groups-contracts.test.ts`)
+- **Git Branch & Sync:** `main` is at `c4b4ad9` (commits `b8c9760`..`c4b4ad9` are local; `origin/main` is at `c3a2cb2` until pushed)
+- **Local Services:** Docker Compose Postgres 16 container (`turf-tracker-postgres`, port `5432`) has migration `0000_init_feat01.sql` applied cleanly.
+
+### Key Conventions & Environment Notes for New Agents
+- **One Table Per Schema File:** Keep each database table in its own file under `src/server/db/schema/` and re-export from `src/server/db/schema/index.ts`. Always derive model types with `InferSelectModel` and `InferInsertModel` from `drizzle-orm` (see [`docs/rules/code-standards.md`](./rules/code-standards.md)).
+- **Zod v4 Syntax:** Always use Zod v4 top-level validators (`z.email()`, `z.uuid()`, `z.cuid()`, `z.url()`, `z.iso.datetime()`, `z.iso.date()`), never deprecated v3 chained methods (see [`AGENTS.md`](../AGENTS.md)).
+- **Money & Weights:** Store all currency in integer **paise** (`Paise`) and split weights in integer **basis points** (`5000` = `0.5`).
+- **Next.js 16 `cacheComponents`:** Do **not** export `dynamic = 'force-dynamic'` or `runtime = 'nodejs'` in Route Handlers (incompatible with Next.js 16 `cacheComponents`). Run `next typegen` before `tsc --noEmit` (already wired into `pnpm typecheck`).
+- **Windows PowerShell Note:** Corepack's `pnpm.CMD` shim may fail if its cache is missing; global pnpm is at `C:\Users\LENOVO\AppData\Roaming\npm\pnpm.cmd`, or run local binaries directly from `.\node_modules\.bin\` (`next.cmd`, `tsc.cmd`, `biome.cmd`, `vitest.cmd`, `drizzle-kit.cmd`).
+- **Untracked Scratch File:** `docs/PROMPT.md` is used by the developer for review notes—never stage or commit it.
+
+---
+
+## 2026-11-29 (IST +05:30)
+
+### Product Requirements, Architecture & Project Scaffold
+- **19:57 IST** — Created [`docs/PRD.md`](./PRD.md) from [`docs/DISCUSSION.md`](./DISCUSSION.md) and product decisions:
+  - Multi-tenant organizer accounts (isolated groups); anonymous players via `/s/[slug]` with semi-automatic 3-state UPI verification (`UNPAID` → `PENDING_VERIFICATION` → `SETTLED`).
+  - Locked **5 P0 MVP features** (`FEAT-01`–`FEAT-05`): Organizer/Groups/Itemized Sessions, Weighted Split Engine, Public Link + UPI Pay, Verification Queue + Ledger, FIFO Auto-Settlement + Credit Wallet.
+  - Added **Guest Players (`FEAT-09`)** to P1 Fast-Follow alongside Paying for Friends (`FEAT-06`), WhatsApp Reminders (`FEAT-07`), and Cross-Session Player Dues (`FEAT-08`).
+- **20:11 IST** — Created [`docs/ARCHITECTURE.md`](./ARCHITECTURE.md):
+  - Single Next.js App Router full-stack modular monolith on Vercel (`bom1`) + Neon Postgres 16 (`aws-ap-south-1`), Drizzle ORM (`node-postgres` `pg` Pool), Better-Auth (email magic link + Google OAuth), Zod, Tailwind CSS v4, shadcn/ui, Biome, and Vitest.
+  - Explicitly rejected Notion as DB (rate limits, no ACID transactions, no unique/check constraints, incompatible with Better-Auth).
+- **20:41 IST** (`0f9f395`) — **Completed Workspace Scaffold** ([`docs/INITIALIZATION.md`](./INITIALIZATION.md)):
+  - Initialized Git + Next.js 16.4.6 (`src/`, App Router, Turbopack), Tailwind v4 + shadcn/ui (`button.tsx`, `lucide-react`), Drizzle + `pg` + Zod, `GET /api/health`, `src/domain/money.ts` + sample Vitest suite (4/4 passing), Biome (`noExplicitAny: error`), `.editorconfig`, Docker Compose Postgres 16 (`5432`), `.env.example`, `AGENTS.md`, and `docs/rules/`.
+  - Verified `typecheck`, `lint`, `test`, and `next build` all exit `0`.
+- **20:47 IST** (`764b175`) — Rewrote [`README.md`](../README.md) with problem overview, P0/P1 features, stack table, folder structure, local setup guide, and scripts; pushed `main` to GitHub (`origin`).
+- **20:59 IST** (`c3a2cb2`) — **Sliced `FEAT-01` into `Slice 001`** and pushed to GitHub:
+  - Created [`docs/tasks/README.md`](./tasks/README.md) (indexing `FEAT-01`–`FEAT-13`) and [`docs/tasks/001-organizer-groups-sessions.md`](./tasks/001-organizer-groups-sessions.md) with **23 atomic 1–3 file microtasks**.
+  - Locked feature rules: mandatory `/onboarding` UPI VPA gate, dev console magic-link fallback when `RESEND_API_KEY` is blank, optional normalized 10-digit Indian phone unique per active group player, and incremental draft sessions.
+
+### Slice 001 Implementation — Data Layer (Part 1)
+- **21:19 IST** (`b8c9760`) — **`TASK-01` Completed:** Added Better-Auth Drizzle schemas split one-table-per-file (`src/server/db/schema/user.ts`, `session.ts`, `account.ts`, `verification.ts` + `index.ts`) with organizer `upiVpa` (format CHECK) & `upiPayeeName`. Updated [`docs/rules/code-standards.md`](./rules/code-standards.md) with the one-table-per-file and `InferSelectModel`/`InferInsertModel` conventions.
+- **21:45 IST** (`efb3059`) — **`TASK-02` Completed:** Added `groups` (`src/server/db/schema/group.ts`) and `players` (`src/server/db/schema/player.ts`) Drizzle schemas with `playerTierEnum`, partial unique indexes (one organizer per group, unique active phone per group), `CUSTOM` tier CHECK, and self-referencing `broughtByPlayerId`.
+
+---
+
+## 2026-11-30 (IST +05:30)
+
+### Slice 001 Implementation — Data Layer (Part 2)
+- **12:57 IST** (`35b41a2`) — **`TASK-03` Completed:** Added `turfSessions` (`src/server/db/schema/turf-session.ts`, PG table `sessions`), `expenseItems` (`expense-item.ts`), and `sessionShares` (`session-share.ts`) schemas with enums, FIFO index `(player_id, status, created_at)`, and PostgreSQL CHECK constraints.
+- **13:02 IST** (`9ab7a20`) — **`TASK-04` Completed:** Generated `drizzle/0000_init_feat01.sql` (+ Drizzle meta journal & snapshot), started local Docker Postgres 16 (`turf-tracker-postgres`), and verified clean migration execution (`drizzle-kit migrate` + `typecheck`).
+
+### Slice 001 Implementation — Auth & Zod v4 Contracts
+- **17:13 IST** (`f5eae6e`) — **`TASK-05` Completed:** Installed `better-auth@1.7.29` and `resend@6.41.0`; extended `src/env.ts`; implemented [`src/server/auth.ts`](../src/server/auth.ts) (lazy `getAuth()` singleton, Drizzle adapter, `user.additionalFields` for `upiVpa`/`upiPayeeName`, 15-min magic-link plugin with Resend/dev-console fallback, conditional Google OAuth, `getOrganizerSession()`, `requireOrganizer()`, with explanatory comments); mounted `/api/auth/[...all]`.
+- **17:23 IST** (`1fc7357`) — **`TASK-06` Completed:** Created [`src/contracts/me.ts`](../src/contracts/me.ts) and [`src/contracts/groups.ts`](../src/contracts/groups.ts) using Zod v4 top-level validators (`z.email()`, `z.uuid()`, `z.iso.datetime()`). Added mandatory **Zod v4 Syntax** rule to [`AGENTS.md`](../AGENTS.md).
+- **17:31 IST** (`5cda817`) — **`TASK-07` Completed:** Created [`src/contracts/players.ts`](../src/contracts/players.ts) with `normalizeIndianPhone()` (10-digit Indian mobile normalizer), `CreatePlayerInputSchema`, `UpdatePlayerInputSchema`, and `PlayerDtoSchema`.
+- **17:35 IST** (`c4b4ad9`) — **`TASK-08` Completed:** Created [`src/contracts/sessions.ts`](../src/contracts/sessions.ts) with `ExpenseItemInputSchema`, `AttendeeInputSchema` (unique `playerId` & `CUSTOM` tier validation), `CreateSessionInputSchema`, `UpdateSessionInputSchema`, and session response DTOs. Paused before `TASK-09`.
