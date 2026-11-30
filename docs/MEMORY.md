@@ -2,16 +2,16 @@
 
 > **Purpose:** Living handoff log for both developers and new AI agents. Read this alongside [`AGENTS.md`](../AGENTS.md), [`docs/PRD.md`](./PRD.md), [`docs/ARCHITECTURE.md`](./ARCHITECTURE.md), and [`docs/tasks/README.md`](./tasks/README.md) to get instant context on what is already built, conventions agreed upon during reviews, and what comes next.
 >
-> **Last Updated:** `2026-11-30 18:31 IST (+05:30)`
+> **Last Updated:** `2026-12-01 01:03 IST (+05:30)`
 
 ---
 
 ## Current Handoff Snapshot
 
 - **Active Slice:** `Slice 001` — Organizer Account, Group Roster & Itemized Session Builder (`FEAT-01`) in [`docs/tasks/001-organizer-groups-sessions.md`](./tasks/001-organizer-groups-sessions.md)
-- **Progress:** **9 / 23 microtasks completed** (`TASK-01` through `TASK-09` committed)
-- **Next Microtask:** **`TASK-10`** — `PlayerService` (`src/server/services/players.service.ts`) + Unit Tests (`tests/unit/players-contracts.test.ts`)
-- **Git Branch & Sync:** Working on feature branch **`feat/001-organizer-groups-sessions`** (`8d77837`, pushed & synced with `origin/feat/001-organizer-groups-sessions`). `main` is at `a2eb8ca`.
+- **Progress:** **15 / 23 microtasks completed** (`TASK-01` through `TASK-15` committed — entire backend layer complete!)
+- **Next Microtask:** **`TASK-16`** — Better-Auth Client (`src/lib/auth-client.ts`), Typed API Fetcher (`src/lib/api-client.ts`) & React Query Provider (`src/components/providers.tsx`)
+- **Git Branch & Sync:** Working on feature branch **`feat/001-organizer-groups-sessions`** (`238521c`, pushed & synced with `origin/feat/001-organizer-groups-sessions`). `main` is at `a2eb8ca`.
 - **Local Services:** Docker Compose Postgres 16 container (`turf-tracker-postgres`, port `5432`) has migration `0000_init_feat01.sql` applied cleanly.
 
 ### Key Conventions & Environment Notes for New Agents
@@ -69,3 +69,15 @@
 ### Slice 001 Implementation — Domain Services (Part 1)
 - **18:18 IST** (`914daef`) — **`TASK-09` Completed:** Implemented class-based `GroupService` ([`src/server/services/groups.service.ts`](../src/server/services/groups.service.ts)) with lazy `this.db` getter, singleton `groupService`, JSDoc comments, and 6 unit tests ([`tests/unit/groups-contracts.test.ts`](../tests/unit/groups-contracts.test.ts)); extracted slug constants ([`src/constants/slug.ts`](../src/constants/slug.ts)) and reusable `generatePublicSlug()` utility ([`src/utils/slug.ts`](../src/utils/slug.ts)).
 - **18:30 IST** (`8d77837`) — **Error Status Refactor:** Standardized [`src/constants/errors.ts`](../src/constants/errors.ts) around reusable HTTP/domain status definitions (`NOT_FOUND`, `UNAUTHORIZED`, `CONFLICT`, `UNPROCESSABLE_ENTITY`, `SUCCESS`, `CREATED`, etc.), updated `DomainError.from(definition, message?, details?)` in [`src/server/errors.ts`](../src/server/errors.ts) to accept custom contextual messages, and updated `GroupService` + `auth.ts` to use them. Pushed to `origin/feat/001-organizer-groups-sessions`.
+- **23:50 IST** (`fca79d8`) — **`TASK-10` Completed:** Implemented class-based `PlayerService` ([`src/server/services/players.service.ts`](../src/server/services/players.service.ts)) with `getOwnedPlayer`, `listGroupPlayers`, `createPlayer`, `updatePlayer`, and `archivePlayer` (tenant ownership checks, phone normalization, Postgres `23505` active-phone conflict mapping via `CONFLICT`, organizer soft-archive guard via `UNPROCESSABLE_ENTITY`, JSDoc, and `playerService` singleton) plus 12 unit tests ([`tests/unit/players-contracts.test.ts`](../tests/unit/players-contracts.test.ts)). Committed and pushed to `origin/feat/001-organizer-groups-sessions`.
+
+---
+
+## 2026-12-01 (IST +05:30)
+
+### Slice 001 Implementation — Domain Services (Part 2) & API Routes
+- **00:13 IST** (`09a035f`) — **`TASK-11` Completed:** Implemented class-based `SessionService` ([`src/server/services/sessions.service.ts`](../src/server/services/sessions.service.ts)) for turf playing sessions (`getOwnedSession`, `listGroupSessions`, `createDraftSession`, `getSessionDetail`, `updateDraftSession`) with server-side integer-paise expense totals (`calculateExpenseLineTotalPaise`, `calculateSessionTotalPaise`), `resolveAttendeeWeightBp`, transactional replacement of `expense_items` & `session_shares`, organizer self-share auto-`SETTLED`, draft-only edit guard (`422`), and 11 unit tests ([`tests/unit/sessions-contracts.test.ts`](../tests/unit/sessions-contracts.test.ts)).
+- **00:19 IST** (`af6dee4`) — **`TASK-12` Completed:** Created typed HTTP response & error mapper ([`src/server/http.ts`](../src/server/http.ts)) with `okJson()`, `parseJsonBody()`, and `handleRouteError()` mapping `DomainError`, `ZodError` (with `fieldErrors`/`formErrors`), malformed JSON `SyntaxError`, and unexpected errors into `{ data } | { error: { code, message, details? } }`.
+- **00:28 IST** (`86729f5`) — **`TASK-13` Completed:** Wired thin Route Handlers for `PATCH /api/v1/me` ([`src/app/api/v1/me/route.ts`](../src/app/api/v1/me/route.ts)) and `GET`/`POST /api/v1/groups` ([`src/app/api/v1/groups/route.ts`](../src/app/api/v1/groups/route.ts)).
+- **00:51 IST** (`7effd45`) — **`TASK-14` Completed:** Wired thin Route Handlers for `GET`/`POST /api/v1/groups/:groupId/players` ([`src/app/api/v1/groups/[groupId]/players/route.ts`](../src/app/api/v1/groups/[groupId]/players/route.ts)) and `PATCH`/`DELETE /api/v1/players/:playerId` ([`src/app/api/v1/players/[playerId]/route.ts`](../src/app/api/v1/players/[playerId]/route.ts)) with Zod v4 `z.uuid()` route-param validation.
+- **01:01 IST** (`238521c`) — **`TASK-15` Completed:** Wired thin Route Handlers for `GET`/`POST /api/v1/groups/:groupId/sessions` ([`src/app/api/v1/groups/[groupId]/sessions/route.ts`](../src/app/api/v1/groups/[groupId]/sessions/route.ts)) and `GET`/`PATCH /api/v1/sessions/:sessionId` ([`src/app/api/v1/sessions/[sessionId]/route.ts`](../src/app/api/v1/sessions/[sessionId]/route.ts)), completing the entire `Slice 001` backend API layer. Pushed to `origin/feat/001-organizer-groups-sessions`.
