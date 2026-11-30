@@ -1,6 +1,6 @@
 import 'server-only';
 import { and, desc, eq, isNull, sql } from 'drizzle-orm';
-import { DOMAIN_ERRORS } from '@/constants/errors';
+import { INTERNAL_SERVER_ERROR, NOT_FOUND } from '@/constants/errors';
 import type { CreateGroupInput, GroupSummaryDto } from '@/contracts/groups';
 import type { OrganizerProfileDto, UpdateMeInput } from '@/contracts/me';
 import { type Database, getDb } from '@/server/db/client';
@@ -43,7 +43,7 @@ export class GroupService {
       });
 
     if (!updated) {
-      throw DomainError.from(DOMAIN_ERRORS.ORGANIZER_NOT_FOUND);
+      throw DomainError.from(NOT_FOUND, 'Organizer account not found');
     }
 
     return updated;
@@ -61,7 +61,7 @@ export class GroupService {
       .limit(1);
 
     if (!group) {
-      throw DomainError.from(DOMAIN_ERRORS.GROUP_NOT_FOUND);
+      throw DomainError.from(NOT_FOUND, 'Group not found');
     }
 
     return group;
@@ -123,7 +123,7 @@ export class GroupService {
         .returning();
 
       if (!group) {
-        throw DomainError.from(DOMAIN_ERRORS.GROUP_CREATE_FAILED);
+        throw DomainError.from(INTERNAL_SERVER_ERROR, 'Failed to create group');
       }
 
       await tx.insert(players).values({

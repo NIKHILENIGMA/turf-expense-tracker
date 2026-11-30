@@ -5,6 +5,7 @@ import { nextCookies } from 'better-auth/next-js';
 import { magicLink } from 'better-auth/plugins';
 import { headers } from 'next/headers';
 import { Resend } from 'resend';
+import { UNAUTHORIZED } from '@/constants/errors';
 import { getServerEnv } from '@/env';
 import { getDb } from '@/server/db/client';
 import { account, session, user, verification } from '@/server/db/schema';
@@ -125,7 +126,7 @@ export type OrganizerSession = NonNullable<Awaited<ReturnType<typeof getOrganize
 export async function requireOrganizer(): Promise<OrganizerSession> {
   const currentSession = await getOrganizerSession();
   if (!currentSession) {
-    throw new DomainError('UNAUTHORIZED', 'Organizer authentication required', 401);
+    throw DomainError.from(UNAUTHORIZED, 'Organizer authentication required');
   }
   return currentSession;
 }

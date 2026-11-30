@@ -1,4 +1,4 @@
-import type { DomainErrorDefinition } from '@/constants/errors';
+import type { StatusDefinition } from '@/constants/errors';
 
 export class DomainError extends Error {
   readonly code: string;
@@ -14,16 +14,17 @@ export class DomainError extends Error {
   }
 
   /**
-   * Creates a typed `DomainError` from a centralized `DOMAIN_ERRORS` catalog entry.
+   * Creates a typed `DomainError` from a standard status definition (e.g. `NOT_FOUND`),
+   * accepting an optional custom contextual message and structured details.
    */
   static from(
-    definition: DomainErrorDefinition,
+    definition: StatusDefinition,
+    message?: string,
     details?: Record<string, unknown>,
-    messageOverride?: string,
   ): DomainError {
     return new DomainError(
       definition.code,
-      messageOverride ?? definition.message,
+      message ?? definition.message,
       definition.statusCode,
       details,
     );
