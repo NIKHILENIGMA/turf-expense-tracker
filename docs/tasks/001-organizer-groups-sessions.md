@@ -117,7 +117,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
 | `TASK-09` | Service | Organizer Profile & Group Service + Unit Tests | `COMPLETED` |
 | `TASK-10` | Service | Player Roster Service + Unit Tests | `COMPLETED` |
 | `TASK-11` | Service | Draft Session & Itemized Expense Service + Unit Tests | `COMPLETED` |
-| `TASK-12` | API Infra | Typed HTTP Error-to-Response Mapper | `TO_DO` |
+| `TASK-12` | API Infra | Typed HTTP Error-to-Response Mapper | `COMPLETED` |
 | `TASK-13` | API Routes | `/api/v1/me` & `/api/v1/groups` Route Handlers | `TO_DO` |
 | `TASK-14` | API Routes | Group Players & Player Mutation Route Handlers | `TO_DO` |
 | `TASK-15` | API Routes | Group Sessions & Session Detail Route Handlers | `TO_DO` |
@@ -224,7 +224,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
   1. `src/server/http.ts`
 - **Description:** Create `okJson(data, status)` and `handleRouteError(error)` helpers that map `DomainError`, `ZodError`, and unexpected errors into the standard `{ data } | { error: { code, message, details } }` envelope with proper HTTP status codes.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-13` [API Routes]: `/api/v1/me` & `/api/v1/groups` Route Handlers
 - **Target Files (2):**
