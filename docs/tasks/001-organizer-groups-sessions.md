@@ -116,7 +116,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
 | `TASK-08` | Contracts | Session, Expense Item & Attendee Zod Contracts | `COMPLETED` |
 | `TASK-09` | Service | Organizer Profile & Group Service + Unit Tests | `COMPLETED` |
 | `TASK-10` | Service | Player Roster Service + Unit Tests | `COMPLETED` |
-| `TASK-11` | Service | Draft Session & Itemized Expense Service + Unit Tests | `TO_DO` |
+| `TASK-11` | Service | Draft Session & Itemized Expense Service + Unit Tests | `COMPLETED` |
 | `TASK-12` | API Infra | Typed HTTP Error-to-Response Mapper | `TO_DO` |
 | `TASK-13` | API Routes | `/api/v1/me` & `/api/v1/groups` Route Handlers | `TO_DO` |
 | `TASK-14` | API Routes | Group Players & Player Mutation Route Handlers | `TO_DO` |
@@ -217,7 +217,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
   2. `tests/unit/sessions-contracts.test.ts`
 - **Description:** Implement `listGroupSessions`, `createDraftSession`, `getSessionDetail`, and `updateDraftSession` (transactional replacement of `expense_items` and attendee `session_shares`, server-side integer-paise `total_paise` computation, default tier carry-over with per-session override, organizer self-share marked `SETTLED`). Add unit tests for expense line-item total calculations and schema edge cases.
 - **Verification Command:** `pnpm test tests/unit/sessions-contracts.test.ts && pnpm typecheck`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-12` [API Infra]: Typed HTTP Error-to-Response Mapper
 - **Target Files (1):**
