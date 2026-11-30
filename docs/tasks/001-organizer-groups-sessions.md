@@ -109,7 +109,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
 | `TASK-01` | Data Layer | Better-Auth Drizzle Schema (`user`, `session`, `account`, `verification`) | `COMPLETED` |
 | `TASK-02` | Data Layer | `groups` & `players` Drizzle Schema | `COMPLETED` |
 | `TASK-03` | Data Layer | `sessions`, `expense_items` & `session_shares` Drizzle Schema | `COMPLETED` |
-| `TASK-04` | Data Layer | Generate & Apply Initial Drizzle SQL Migration | `TO_DO` |
+| `TASK-04` | Data Layer | Generate & Apply Initial Drizzle SQL Migration | `COMPLETED` |
 | `TASK-05` | Auth & Security | Better-Auth Config, Dev Magic Link & `requireOrganizer()` Guard | `TO_DO` |
 | `TASK-06` | Contracts | Organizer Profile & Group Zod Contracts | `TO_DO` |
 | `TASK-07` | Contracts | Player Roster Zod Contracts & Phone Normalizer | `TO_DO` |
@@ -162,7 +162,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
   2. `drizzle/meta/_journal.json` *(generated via `pnpm db:generate`)*
 - **Description:** Start local Postgres (`pnpm db:up`), run `pnpm db:generate` to create the initial SQL migration for `FEAT-01` tables, and apply it with `pnpm db:migrate` to confirm clean execution against PostgreSQL 16.
 - **Verification Command:** `pnpm db:migrate && pnpm typecheck`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-05` [Auth & Security]: Better-Auth Config, Dev Magic Link & `requireOrganizer()` Guard
 - **Target Files (3):**
