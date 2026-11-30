@@ -114,7 +114,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
 | `TASK-06` | Contracts | Organizer Profile & Group Zod Contracts | `COMPLETED` |
 | `TASK-07` | Contracts | Player Roster Zod Contracts & Phone Normalizer | `COMPLETED` |
 | `TASK-08` | Contracts | Session, Expense Item & Attendee Zod Contracts | `COMPLETED` |
-| `TASK-09` | Service | Organizer Profile & Group Service + Unit Tests | `TO_DO` |
+| `TASK-09` | Service | Organizer Profile & Group Service + Unit Tests | `COMPLETED` |
 | `TASK-10` | Service | Player Roster Service + Unit Tests | `TO_DO` |
 | `TASK-11` | Service | Draft Session & Itemized Expense Service + Unit Tests | `TO_DO` |
 | `TASK-12` | API Infra | Typed HTTP Error-to-Response Mapper | `TO_DO` |
@@ -201,7 +201,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
   2. `tests/unit/groups-contracts.test.ts`
 - **Description:** Implement `updateOrganizerProfile`, `listOrganizerGroups`, `getOwnedGroup`, and `createGroup` (transactional: creates group with unguessable `publicSlug` + inserts organizer's own `is_organizer = true` player row). Add unit tests validating UPI VPA & group schemas.
 - **Verification Command:** `pnpm test tests/unit/groups-contracts.test.ts && pnpm typecheck`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-10` [Service]: Player Roster Service + Unit Tests
 - **Target Files (2):**

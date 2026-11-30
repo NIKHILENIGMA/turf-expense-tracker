@@ -1,3 +1,5 @@
+import type { DomainErrorDefinition } from '@/constants/errors';
+
 export class DomainError extends Error {
   readonly code: string;
   readonly statusCode: number;
@@ -9,5 +11,21 @@ export class DomainError extends Error {
     this.code = code;
     this.statusCode = statusCode;
     this.details = details;
+  }
+
+  /**
+   * Creates a typed `DomainError` from a centralized `DOMAIN_ERRORS` catalog entry.
+   */
+  static from(
+    definition: DomainErrorDefinition,
+    details?: Record<string, unknown>,
+    messageOverride?: string,
+  ): DomainError {
+    return new DomainError(
+      definition.code,
+      messageOverride ?? definition.message,
+      definition.statusCode,
+      details,
+    );
   }
 }
