@@ -2,20 +2,24 @@
 
 > **Purpose:** Living handoff log for both developers and new AI agents. Read this alongside [`AGENTS.md`](../AGENTS.md), [`docs/PRD.md`](./PRD.md), [`docs/ARCHITECTURE.md`](./ARCHITECTURE.md), and [`docs/tasks/README.md`](./tasks/README.md) to get instant context on what is already built, conventions agreed upon during reviews, and what comes next.
 >
-> **Last Updated:** `2026-11-30 17:37 IST (+05:30)`
+> **Last Updated:** `2026-11-30 18:31 IST (+05:30)`
 
 ---
 
 ## Current Handoff Snapshot
 
 - **Active Slice:** `Slice 001` — Organizer Account, Group Roster & Itemized Session Builder (`FEAT-01`) in [`docs/tasks/001-organizer-groups-sessions.md`](./tasks/001-organizer-groups-sessions.md)
-- **Progress:** **8 / 23 microtasks completed** (`TASK-01` through `TASK-08` committed on `main`)
-- **Next Microtask:** **`TASK-09`** — Organizer Profile & Group Service + Unit Tests (`src/server/services/groups.service.ts`, `tests/unit/groups-contracts.test.ts`)
-- **Git Branch & Sync:** `main` is at `c4b4ad9` (commits `b8c9760`..`c4b4ad9` are local; `origin/main` is at `c3a2cb2` until pushed)
+- **Progress:** **9 / 23 microtasks completed** (`TASK-01` through `TASK-09` committed)
+- **Next Microtask:** **`TASK-10`** — `PlayerService` (`src/server/services/players.service.ts`) + Unit Tests (`tests/unit/players-contracts.test.ts`)
+- **Git Branch & Sync:** Working on feature branch **`feat/001-organizer-groups-sessions`** (`8d77837`, pushed & synced with `origin/feat/001-organizer-groups-sessions`). `main` is at `a2eb8ca`.
 - **Local Services:** Docker Compose Postgres 16 container (`turf-tracker-postgres`, port `5432`) has migration `0000_init_feat01.sql` applied cleanly.
 
 ### Key Conventions & Environment Notes for New Agents
+- **Feature Branch Discipline:** Never commit feature tasks directly to `main`—develop active slices on a dedicated feature branch (currently `feat/001-organizer-groups-sessions`) and merge via PR.
 - **One Table Per Schema File:** Keep each database table in its own file under `src/server/db/schema/` and re-export from `src/server/db/schema/index.ts`. Always derive model types with `InferSelectModel` and `InferInsertModel` from `drizzle-orm` (see [`docs/rules/code-standards.md`](./rules/code-standards.md)).
+- **Class-Based Services & JSDoc:** Implement services as classes (e.g., `GroupService`) with a lazy `this.db` getter, optional constructor DB provider for tests, exported singleton (`groupService`), and JSDoc comments explaining the class and every method.
+- **Standard Status Definitions:** Import reusable status constants (`NOT_FOUND`, `UNAUTHORIZED`, `CONFLICT`, `UNPROCESSABLE_ENTITY`, `SUCCESS`, `CREATED`, etc.) from [`src/constants/errors.ts`](../src/constants/errors.ts) and throw `DomainError.from(NOT_FOUND, 'Custom contextual message')` instead of hardcoding codes or creating entity-specific error entries.
+- **Shared Constants & Utilities:** Place reusable constants in `src/constants/` (e.g., `slug.ts`, `errors.ts`) and pure utilities in `src/utils/` (e.g., `slug.ts`) rather than burying them inside service files.
 - **Zod v4 Syntax:** Always use Zod v4 top-level validators (`z.email()`, `z.uuid()`, `z.cuid()`, `z.url()`, `z.iso.datetime()`, `z.iso.date()`), never deprecated v3 chained methods (see [`AGENTS.md`](../AGENTS.md)).
 - **Money & Weights:** Store all currency in integer **paise** (`Paise`) and split weights in integer **basis points** (`5000` = `0.5`).
 - **Next.js 16 `cacheComponents`:** Do **not** export `dynamic = 'force-dynamic'` or `runtime = 'nodejs'` in Route Handlers (incompatible with Next.js 16 `cacheComponents`). Run `next typegen` before `tsc --noEmit` (already wired into `pnpm typecheck`).
@@ -58,4 +62,10 @@
 - **17:13 IST** (`f5eae6e`) — **`TASK-05` Completed:** Installed `better-auth@1.7.29` and `resend@6.41.0`; extended `src/env.ts`; implemented [`src/server/auth.ts`](../src/server/auth.ts) (lazy `getAuth()` singleton, Drizzle adapter, `user.additionalFields` for `upiVpa`/`upiPayeeName`, 15-min magic-link plugin with Resend/dev-console fallback, conditional Google OAuth, `getOrganizerSession()`, `requireOrganizer()`, with explanatory comments); mounted `/api/auth/[...all]`.
 - **17:23 IST** (`1fc7357`) — **`TASK-06` Completed:** Created [`src/contracts/me.ts`](../src/contracts/me.ts) and [`src/contracts/groups.ts`](../src/contracts/groups.ts) using Zod v4 top-level validators (`z.email()`, `z.uuid()`, `z.iso.datetime()`). Added mandatory **Zod v4 Syntax** rule to [`AGENTS.md`](../AGENTS.md).
 - **17:31 IST** (`5cda817`) — **`TASK-07` Completed:** Created [`src/contracts/players.ts`](../src/contracts/players.ts) with `normalizeIndianPhone()` (10-digit Indian mobile normalizer), `CreatePlayerInputSchema`, `UpdatePlayerInputSchema`, and `PlayerDtoSchema`.
-- **17:35 IST** (`c4b4ad9`) — **`TASK-08` Completed:** Created [`src/contracts/sessions.ts`](../src/contracts/sessions.ts) with `ExpenseItemInputSchema`, `AttendeeInputSchema` (unique `playerId` & `CUSTOM` tier validation), `CreateSessionInputSchema`, `UpdateSessionInputSchema`, and session response DTOs. Paused before `TASK-09`.
+- **17:35 IST** (`c4b4ad9`) — **`TASK-08` Completed:** Created [`src/contracts/sessions.ts`](../src/contracts/sessions.ts) with `ExpenseItemInputSchema`, `AttendeeInputSchema` (unique `playerId` & `CUSTOM` tier validation), `CreateSessionInputSchema`, `UpdateSessionInputSchema`, and session response DTOs.
+- **17:38 IST** (`a2eb8ca`) — Created [`docs/MEMORY.md`](./MEMORY.md) and pushed `main` (`TASK-01`–`TASK-08` + `MEMORY.md`) to GitHub.
+- **17:42 IST** — Created and pushed feature branch **`feat/001-organizer-groups-sessions`** from `main` for all remaining `Slice 001` work.
+
+### Slice 001 Implementation — Domain Services (Part 1)
+- **18:18 IST** (`914daef`) — **`TASK-09` Completed:** Implemented class-based `GroupService` ([`src/server/services/groups.service.ts`](../src/server/services/groups.service.ts)) with lazy `this.db` getter, singleton `groupService`, JSDoc comments, and 6 unit tests ([`tests/unit/groups-contracts.test.ts`](../tests/unit/groups-contracts.test.ts)); extracted slug constants ([`src/constants/slug.ts`](../src/constants/slug.ts)) and reusable `generatePublicSlug()` utility ([`src/utils/slug.ts`](../src/utils/slug.ts)).
+- **18:30 IST** (`8d77837`) — **Error Status Refactor:** Standardized [`src/constants/errors.ts`](../src/constants/errors.ts) around reusable HTTP/domain status definitions (`NOT_FOUND`, `UNAUTHORIZED`, `CONFLICT`, `UNPROCESSABLE_ENTITY`, `SUCCESS`, `CREATED`, etc.), updated `DomainError.from(definition, message?, details?)` in [`src/server/errors.ts`](../src/server/errors.ts) to accept custom contextual messages, and updated `GroupService` + `auth.ts` to use them. Pushed to `origin/feat/001-organizer-groups-sessions`.
