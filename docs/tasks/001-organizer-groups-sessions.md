@@ -121,7 +121,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
 | `TASK-13` | API Routes | `/api/v1/me` & `/api/v1/groups` Route Handlers | `COMPLETED` |
 | `TASK-14` | API Routes | Group Players & Player Mutation Route Handlers | `COMPLETED` |
 | `TASK-15` | API Routes | Group Sessions & Session Detail Route Handlers | `COMPLETED` |
-| `TASK-16` | Client State | Better-Auth Client, API Fetcher & Query Provider | `TO_DO` |
+| `TASK-16` | Client State | Better-Auth Client, API Fetcher & Query Provider | `COMPLETED` |
 | `TASK-17` | Client Hooks | React Query Hooks for Profile, Groups & Players | `TO_DO` |
 | `TASK-18` | Client Hooks | React Query Hooks for Sessions & Expense Builder | `TO_DO` |
 | `TASK-19` | UI Routes | Root Query Provider Mount & `/login` Page | `TO_DO` |
@@ -257,7 +257,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
   3. `src/components/providers.tsx`
 - **Description:** Install `@tanstack/react-query`. Create the Better-Auth React client (`magicLinkClient`), a typed `apiFetch<T>()` wrapper that unwraps `{ data }` or throws typed API errors, and a client `Providers` component wrapping `QueryClientProvider`.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-17` [Client Hooks]: React Query Hooks for Profile, Groups & Players
 - **Target Files (2):**
