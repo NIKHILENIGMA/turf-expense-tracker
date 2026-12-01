@@ -134,7 +134,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
 | `TASK-02` | Domain Tests | Deterministic Unit Tests & 10k-Run `fast-check` Property Tests | `COMPLETED` |
 | `TASK-03` | Contracts | Split Preview & Publish Zod v4 Contracts (`src/contracts/split.ts`) | `COMPLETED` |
 | `TASK-04` | Domain Service | Class-Based `SessionSplitService` (`previewSplit`, `publishSession`) & Contract Tests | `COMPLETED` |
-| `TASK-05` | API Routes | `preview-split` & `publish` Route Handlers | `TO_DO` |
+| `TASK-05` | API Routes | `preview-split` & `publish` Route Handlers | `COMPLETED` |
 | `TASK-06` | Client Hooks | React Query Mutations for Split Preview & Session Publish | `TO_DO` |
 | `TASK-07` | UI Components | Live Split Preview Card & Published Share Banner Components | `TO_DO` |
 | `TASK-08` | UI Integration & Smoke | Wire Split Preview & Publish Flow into `/sessions/[sessionId]` + Full Build Verification | `TO_DO` |
@@ -178,7 +178,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
   2. `src/app/api/v1/sessions/[sessionId]/publish/route.ts`
 - **Description:** Wire thin Next.js App Router Route Handlers for `POST /api/v1/sessions/:sessionId/preview-split` and `POST /api/v1/sessions/:sessionId/publish` using `requireOrganizer()`, Zod v4 `z.uuid()` route-param validation, optional JSON body parsing (gracefully treating empty body as `{}`), `sessionSplitService`, `okJson()`, and `handleRouteError()`. Do not export `dynamic` or `runtime` (Next.js 16 `cacheComponents` compatibility).
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-06` [Client Hooks]: React Query Mutations for Split Preview & Session Publish
 - **Target Files (1):**
