@@ -125,7 +125,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
 | `TASK-17` | Client Hooks | React Query Hooks for Profile, Groups & Players | `COMPLETED` |
 | `TASK-18` | Client Hooks | React Query Hooks for Sessions & Expense Builder | `COMPLETED` |
 | `TASK-19` | UI Routes | Root Query Provider Mount & `/login` Page | `COMPLETED` |
-| `TASK-20` | UI Routes | Auth-Guarded Organizer Shell & `/onboarding` UPI VPA Page | `TO_DO` |
+| `TASK-20` | UI Routes | Auth-Guarded Organizer Shell & `/onboarding` UPI VPA Page | `COMPLETED` |
 | `TASK-21` | UI Components | Groups Dashboard (`/groups`) & Create Group Form | `TO_DO` |
 | `TASK-22` | UI Components | Group Detail (`/groups/[groupId]`) & Player Roster Manager | `TO_DO` |
 | `TASK-23` | UI & Smoke | Itemized Session Builder (`/sessions/[sessionId]`) & Full Build Verification | `TO_DO` |
@@ -289,7 +289,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
   3. `src/components/organizer/onboarding-form.tsx`
 - **Description:** Build the server-side auth-guarded `/(organizer)` layout (redirects unauthenticated users to `/login`; redirects users missing `upiVpa` to `/onboarding` unless already there) with a clean mobile top bar, plus the `/onboarding` UPI VPA + payee name form with inline validation errors.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-21` [UI Components]: Groups Dashboard (`/groups`) & Create Group Form
 - **Target Files (3):**
