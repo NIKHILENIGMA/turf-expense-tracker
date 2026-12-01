@@ -126,7 +126,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
 | `TASK-18` | Client Hooks | React Query Hooks for Sessions & Expense Builder | `COMPLETED` |
 | `TASK-19` | UI Routes | Root Query Provider Mount & `/login` Page | `COMPLETED` |
 | `TASK-20` | UI Routes | Auth-Guarded Organizer Shell & `/onboarding` UPI VPA Page | `COMPLETED` |
-| `TASK-21` | UI Components | Groups Dashboard (`/groups`) & Create Group Form | `TO_DO` |
+| `TASK-21` | UI Components | Groups Dashboard (`/groups`) & Create Group Form | `COMPLETED` |
 | `TASK-22` | UI Components | Group Detail (`/groups/[groupId]`) & Player Roster Manager | `TO_DO` |
 | `TASK-23` | UI & Smoke | Itemized Session Builder (`/sessions/[sessionId]`) & Full Build Verification | `TO_DO` |
 
@@ -298,7 +298,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
   3. `src/components/organizer/create-group-form.tsx`
 - **Description:** Build the organizer groups dashboard with shimmer skeleton cards while loading, empty-state card ("Create your first group" CTA), error banner with Retry, and inline-validated group creation form (group name + default student weight slider/select).
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-22` [UI Components]: Group Detail (`/groups/[groupId]`) & Player Roster Manager
 - **Target Files (3):**
