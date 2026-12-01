@@ -133,7 +133,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
 | `TASK-01` | Pure Domain | Weighted Split Engine (`split.ts`) & Share Status Helper (`share-status.ts`) | `COMPLETED` |
 | `TASK-02` | Domain Tests | Deterministic Unit Tests & 10k-Run `fast-check` Property Tests | `COMPLETED` |
 | `TASK-03` | Contracts | Split Preview & Publish Zod v4 Contracts (`src/contracts/split.ts`) | `COMPLETED` |
-| `TASK-04` | Domain Service | Class-Based `SessionSplitService` (`previewSplit`, `publishSession`) & Contract Tests | `TO_DO` |
+| `TASK-04` | Domain Service | Class-Based `SessionSplitService` (`previewSplit`, `publishSession`) & Contract Tests | `COMPLETED` |
 | `TASK-05` | API Routes | `preview-split` & `publish` Route Handlers | `TO_DO` |
 | `TASK-06` | Client Hooks | React Query Mutations for Split Preview & Session Publish | `TO_DO` |
 | `TASK-07` | UI Components | Live Split Preview Card & Published Share Banner Components | `TO_DO` |
@@ -170,7 +170,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
   2. `tests/unit/split-contracts.test.ts`
 - **Description:** Implement class-based `SessionSplitService` (with lazy `this.db` getter, constructor injection for tests, JSDoc comments, and `sessionSplitService` singleton) providing: (1) `previewSplit(userId, sessionId, input)` performing a read-only tenant-checked dry-run split using persisted draft items/shares (with optional request overrides) and returning `SplitPreviewDto`; (2) `publishSession(userId, sessionId, input)` executing inside a single `this.db.transaction()` with `FOR UPDATE` row locking on `sessions`, idempotent return when already `PUBLISHED`/`SETTLED`, draft guards (`totalPaise > 0`, `≥ 1` attendee, `allowUnrecoveredGap` gate), transactional persistence of `session_shares.share_paise`/`weight_bp`/`status`/`settled_at`, unique 10-char `publicSlug` generation via `generatePublicSlug()` with `23505` retry, and auto-`SETTLED` when every share is already `SETTLED`. Add unit tests in `tests/unit/split-contracts.test.ts` covering Zod contract parsing and `SplitError` mapping.
 - **Verification Command:** `pnpm test tests/unit/split-contracts.test.ts && pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-05` [API Routes]: `preview-split` & `publish` Route Handlers
 - **Target Files (2):**
