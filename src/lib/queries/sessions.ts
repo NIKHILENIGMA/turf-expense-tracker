@@ -10,10 +10,18 @@ import {
   SessionSummaryDtoSchema,
   type UpdateSessionInputSchema,
 } from '@/contracts/sessions';
+import {
+  type PreviewSplitInputSchema,
+  type PublishSessionInputSchema,
+  type SplitPreviewDto,
+  SplitPreviewDtoSchema,
+} from '@/contracts/split';
 import { type ApiClientError, apiFetch } from '@/lib/api-client';
 
 export type CreateSessionMutationInput = z.input<typeof CreateSessionInputSchema>;
 export type UpdateSessionMutationInput = z.input<typeof UpdateSessionInputSchema>;
+export type PreviewSplitMutationInput = z.input<typeof PreviewSplitInputSchema>;
+export type PublishSessionMutationInput = z.input<typeof PublishSessionInputSchema>;
 
 const SessionSummaryListSchema = z.array(SessionSummaryDtoSchema);
 
@@ -96,6 +104,46 @@ export function useUpdateSessionMutation(sessionId: string) {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: sessionQueryKeys.detail(sessionId) }),
         queryClient.invalidateQueries({ queryKey: sessionQueryKeys.byGroup(updated.groupId) }),
+      ]);
+    },
+  });
+}
+
+/**
+ * Runs a server-side read-only weighted split preview (`POST /api/v1/sessions/:sessionId/preview-split`)
+ * and validates the response against `SplitPreviewDtoSchema`.
+ */
+export function usePreviewSplitMutation(sessionId: string) {
+  return useMutation<SplitPreviewDto, ApiClientError, PreviewSplitMutationInput | undefined>({
+    mutationFn: (input) =>
+      apiFetch(`/api/v1/sessions/${sessionId}/preview-split`, {
+        method: 'POST',
+        json: input ?? {},
+        schema: SplitPreviewDtoSchema,
+      }),
+  });
+}
+
+/**
+ * Publishes a draft turf session (`POST /api/v1/sessions/:sessionId/publish`), updating
+ * `sessionQueryKeys.detail(sessionId)` and invalidating both detail and parent group
+ * session list caches.
+ */
+export function usePublishSessionMutation(sessionId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation<SessionDetailDto, ApiClientError, PublishSessionMutationInput | undefined>({
+    mutationFn: (input) =>
+      apiFetch(`/api/v1/sessions/${sessionId}/publish`, {
+        method: 'POST',
+        json: input ?? {},
+        schema: SessionDetailDtoSchema,
+      }),
+    onSuccess: async (published) => {
+      queryClient.setQueryData(sessionQueryKeys.detail(sessionId), published);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: sessionQueryKeys.detail(sessionId) }),
+        queryClient.invalidateQueries({ queryKey: sessionQueryKeys.byGroup(published.groupId) }),
       ]);
     },
   });

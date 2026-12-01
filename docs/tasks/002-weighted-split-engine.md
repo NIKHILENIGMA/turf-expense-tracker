@@ -135,7 +135,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
 | `TASK-03` | Contracts | Split Preview & Publish Zod v4 Contracts (`src/contracts/split.ts`) | `COMPLETED` |
 | `TASK-04` | Domain Service | Class-Based `SessionSplitService` (`previewSplit`, `publishSession`) & Contract Tests | `COMPLETED` |
 | `TASK-05` | API Routes | `preview-split` & `publish` Route Handlers | `COMPLETED` |
-| `TASK-06` | Client Hooks | React Query Mutations for Split Preview & Session Publish | `TO_DO` |
+| `TASK-06` | Client Hooks | React Query Mutations for Split Preview & Session Publish | `COMPLETED` |
 | `TASK-07` | UI Components | Live Split Preview Card & Published Share Banner Components | `TO_DO` |
 | `TASK-08` | UI Integration & Smoke | Wire Split Preview & Publish Flow into `/sessions/[sessionId]` + Full Build Verification | `TO_DO` |
 
@@ -185,7 +185,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
   1. `src/lib/queries/sessions.ts`
 - **Description:** Add `usePreviewSplitMutation(sessionId)` (`POST /api/v1/sessions/:sessionId/preview-split` validated with `SplitPreviewDtoSchema`) and `usePublishSessionMutation(sessionId)` (`POST /api/v1/sessions/:sessionId/publish` validated with `SessionDetailDtoSchema`, updating `sessionQueryKeys.detail(sessionId)` and invalidating both detail and `sessionQueryKeys.byGroup(published.groupId)` caches) to `src/lib/queries/sessions.ts`.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-07` [UI Components]: Live Split Preview Card & Published Share Banner Components
 - **Target Files (2):**
