@@ -1,0 +1,2 @@
+ALTER TABLE "user" DROP CONSTRAINT "user_upi_vpa_format_check";--> statement-breakpoint
+ALTER TABLE "user" ADD CONSTRAINT "user_upi_vpa_format_check" CHECK ("user"."upi_vpa" IS NULL OR "user"."upi_vpa" ~ '^[A-Za-z0-9._-]{2,255}@[a-zA-Z]{2,64}$');

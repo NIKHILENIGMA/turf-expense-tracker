@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /** Matches standard Indian UPI VPA handles such as `name@okaxis` or `turf.club@ybl`. */
-export const UPI_VPA_REGEX = /^[\w.-]{2,256}@[a-zA-Z]{2,64}$/;
+export const UPI_VPA_REGEX = /^[A-Za-z0-9._-]{2,255}@[a-zA-Z]{2,64}$/;
 
 export const UpdateMeInputSchema = z.object({
   name: z

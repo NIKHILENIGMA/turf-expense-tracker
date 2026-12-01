@@ -17,7 +17,7 @@ export const user = pgTable(
   (table) => [
     check(
       'user_upi_vpa_format_check',
-      sql`${table.upiVpa} IS NULL OR ${table.upiVpa} ~ '^[\\w.\\-]{2,256}@[a-zA-Z]{2,64}$'`,
+      sql`${table.upiVpa} IS NULL OR ${table.upiVpa} ~ '^[A-Za-z0-9._-]{2,255}@[a-zA-Z]{2,64}$'`,
     ),
   ],
 );
