@@ -2,10 +2,10 @@
 
 - **Feature ID:** `FEAT-01`
 - **Phase / Priority:** `Phase 1: MVP Core / P0`
-- **Status:** `In Progress` *(`implement` sets `In Progress` when TASK-01 starts and `Completed` when all microtasks are `COMPLETED`)*
+- **Status:** `Completed` *(`implement` sets `In Progress` when TASK-01 starts and `Completed` when all microtasks are `COMPLETED`)*
 - **Derived From:** [`docs/PRD.md`](../PRD.md), [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md)
 - **Started:** `2026-11-29`
-- **Completed:** `—`
+- **Completed:** `2026-12-01`
 
 ---
 
@@ -128,7 +128,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
 | `TASK-20` | UI Routes | Auth-Guarded Organizer Shell & `/onboarding` UPI VPA Page | `COMPLETED` |
 | `TASK-21` | UI Components | Groups Dashboard (`/groups`) & Create Group Form | `COMPLETED` |
 | `TASK-22` | UI Components | Group Detail (`/groups/[groupId]`) & Player Roster Manager | `COMPLETED` |
-| `TASK-23` | UI & Smoke | Itemized Session Builder (`/sessions/[sessionId]`) & Full Build Verification | `TO_DO` |
+| `TASK-23` | UI & Smoke | Itemized Session Builder (`/sessions/[sessionId]`) & Full Build Verification | `COMPLETED` |
 
 ---
 
@@ -316,16 +316,20 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
   3. `src/components/organizer/attendee-picker.tsx`
 - **Description:** Build the draft session builder page: session metadata header, dynamic itemized expense builder (`TURF`, `WATER`, `BALL`, `OTHER` with unit cost in ₹ → integer paise, quantity, and live ₹ total), attendee roster picker with quick-add new player and per-session tier override (showing `Self · Settled` badge for organizer), and save feedback. Run full workspace verification (`typecheck`, `lint`, `test`, `build`).
 - **Verification Command:** `pnpm typecheck && pnpm lint && pnpm test && pnpm build`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ---
 
 ## 6. Where We Ended & Continuity Notes
-*(To be filled out by the implementation agent once all microtasks are complete)*
 
-- **Final Status:** `—`
+- **Final Status:** `Completed` (`2026-12-01`) — All **23 / 23 microtasks** implemented, verified (`typecheck`, `lint`, `33/33` Vitest unit tests, production `next build`), and committed atomically on `feat/001-organizer-groups-sessions`.
 - **Files Modified / Created:**
-  - `—`
+  - **Data Layer & Migration:** `src/server/db/schema/{user,session,account,verification,group,player,turf-session,expense-item,session-share,index}.ts`, `drizzle/0000_init_feat01.sql`
+  - **Auth & Contracts:** `src/env.ts`, `src/server/auth.ts`, `src/app/api/auth/[...all]/route.ts`, `src/contracts/{me,groups,players,sessions}.ts`
+  - **Services, HTTP & API Routes:** `src/constants/{errors,slug}.ts`, `src/utils/slug.ts`, `src/server/errors.ts`, `src/server/http.ts`, `src/server/services/{groups,players,sessions}.service.ts`, `src/app/api/v1/{me,groups,groups/[groupId]/players,players/[playerId],groups/[groupId]/sessions,sessions/[sessionId]}/route.ts`, `tests/unit/{groups,players,sessions}-contracts.test.ts`
+  - **Client State & Hooks:** `src/lib/{auth-client,api-client}.ts`, `src/components/providers.tsx`, `src/lib/queries/{groups,players,sessions}.ts`
+  - **Organizer UI Routes & Components:** `src/app/layout.tsx`, `src/app/(auth)/login/page.tsx`, `src/app/(organizer)/{layout,onboarding/page,groups/page,groups/[groupId]/page,sessions/[sessionId]/page}.tsx`, `src/components/organizer/{onboarding-form,group-list,create-group-form,player-roster,player-form,expense-builder,attendee-picker}.tsx`
 - **Known Limitations / Deferred to Future Slices:**
   - Weighted split calculation (`preview-split`) and publishing (`POST /publish`) are deferred to Slice `002` (`FEAT-02`).
+  - Public session link `/s/[slug]` and UPI deep links belong to Slice `003` (`FEAT-03`).
 - **Recommended Next Slice:** `002-weighted-split-engine.md` (`FEAT-02`)
