@@ -2,10 +2,10 @@
 
 - **Feature ID:** `FEAT-02`
 - **Phase / Priority:** `Phase 1: MVP Core / P0`
-- **Status:** `In Progress` *(`implement` sets `In Progress` when TASK-01 starts and `Completed` when all microtasks are `COMPLETED`)*
+- **Status:** `Completed` *(`implement` sets `In Progress` when TASK-01 starts and `Completed` when all microtasks are `COMPLETED`)*
 - **Derived From:** [`docs/PRD.md`](../PRD.md), [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md)
 - **Started:** `2026-12-01`
-- **Completed:** `—`
+- **Completed:** `2026-12-01`
 
 ---
 
@@ -137,7 +137,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
 | `TASK-05` | API Routes | `preview-split` & `publish` Route Handlers | `COMPLETED` |
 | `TASK-06` | Client Hooks | React Query Mutations for Split Preview & Session Publish | `COMPLETED` |
 | `TASK-07` | UI Components | Live Split Preview Card & Published Share Banner Components | `COMPLETED` |
-| `TASK-08` | UI Integration & Smoke | Wire Split Preview & Publish Flow into `/sessions/[sessionId]` + Full Build Verification | `TO_DO` |
+| `TASK-08` | UI Integration & Smoke | Wire Split Preview & Publish Flow into `/sessions/[sessionId]` + Full Build Verification | `COMPLETED` |
 
 ---
 
@@ -200,16 +200,27 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
   1. `src/app/(organizer)/sessions/[sessionId]/page.tsx`
 - **Description:** Integrate `<SplitPreviewCard>` (for `DRAFT` sessions) and `<PublishedSessionBanner>` (for `PUBLISHED` / `SETTLED` sessions) into `/sessions/[sessionId]`. When the organizer clicks **"Verify & Publish"**, automatically save any pending draft changes (`PATCH`), verify with server `POST /preview-split`, and call `POST /publish` (passing `allowUnrecoveredGap` when confirmed), transitioning cleanly to the published view with copyable `/s/[slug]` link. Run full workspace verification (`typecheck`, `lint`, `test`, `build`).
 - **Verification Command:** `pnpm typecheck && pnpm lint && pnpm test && pnpm build`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ---
 
 ## 6. Where We Ended & Continuity Notes
-*(To be filled out by the implementation agent once all microtasks are complete)*
 
-- **Final Status:** `—`
+- **Final Status:** `Completed` (`2026-12-01`) — All 8/8 microtasks verified (`pnpm typecheck`, `pnpm lint`, `62/62` unit + 10,000-run property tests, and `pnpm build` passing).
 - **Files Modified / Created:**
-  - `—`
+  - `src/domain/split.ts` — Pure integer-paise weighted split engine (`BigInt` numerators, deterministic largest-remainder rounding, `FULL` → `STUDENT` fallback, `CUSTOM > total` rejection, `UNRECOVERED_GAP` warning)
+  - `src/domain/share-status.ts` — Canonical share status and net-due derivation helpers
+  - `tests/unit/split.test.ts` — Deterministic unit tests + 10,000-run `fast-check` property test proving exact paise conservation and input-order invariance
+  - `tests/unit/share-status.test.ts` — Unit tests for `deriveShareStatus()` and `computeNetDuePaise()`
+  - `src/contracts/split.ts` — Zod v4 schemas and DTOs for split preview & session publish
+  - `src/server/services/session-split.service.ts` — Class-based `SessionSplitService` (`previewSplit`, transactional `FOR UPDATE` idempotent `publishSession` with `23505` savepoint slug retry)
+  - `tests/unit/split-contracts.test.ts` — Contract & error-mapping unit tests
+  - `src/app/api/v1/sessions/[sessionId]/preview-split/route.ts` — `POST /api/v1/sessions/:sessionId/preview-split` Route Handler
+  - `src/app/api/v1/sessions/[sessionId]/publish/route.ts` — `POST /api/v1/sessions/:sessionId/publish` Route Handler
+  - `src/lib/queries/sessions.ts` — `usePreviewSplitMutation` and `usePublishSessionMutation` hooks
+  - `src/components/organizer/split-preview-card.tsx` — Live instant split preview card with unrecovered-gap confirmation
+  - `src/components/organizer/published-session-banner.tsx` — Published/settled banner with copyable `/s/[slug]` link and finalized share breakdown
+  - `src/app/(organizer)/sessions/[sessionId]/page.tsx` — Integrated live preview + sequential save/preview/publish flow + published view
 - **Known Limitations / Deferred to Future Slices:**
   - Applying existing `players.credit_balance_paise` at publish time via `credit_transactions` is deferred to Slice `005` (`FEAT-05`).
   - Public session page `/s/[slug]` rendering, UPI deep link + QR code, and anonymous "I've Paid" claims are deferred to Slice `003` (`FEAT-03`).
