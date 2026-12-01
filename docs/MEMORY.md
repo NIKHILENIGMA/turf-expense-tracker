@@ -2,21 +2,21 @@
 
 > **Purpose:** Living handoff log for both developers and new AI agents. Read this alongside [`AGENTS.md`](../AGENTS.md), [`docs/PRD.md`](./PRD.md), [`docs/ARCHITECTURE.md`](./ARCHITECTURE.md), and [`docs/tasks/README.md`](./tasks/README.md) to get instant context on what is already built, conventions agreed upon during reviews, and what comes next.
 >
-> **Last Updated:** `2026-12-01 18:44 IST (+05:30)`
+> **Last Updated:** `2026-12-02 00:16 IST (+05:30)`
 
 ---
 
 ## Current Handoff Snapshot
 
-- **Active Slice:** `Slice 002` — Weighted Split Engine (`FEAT-02`) in [`docs/tasks/002-weighted-split-engine.md`](./tasks/002-weighted-split-engine.md)
-- **Progress:** **1 / 8 microtasks completed** (`TASK-01` committed — pure integer-paise split engine & share status helpers complete; `Slice 001` / `FEAT-01` is **Completed** and merged into `main` at `96b54b7`)
-- **Next Microtask:** **`TASK-02`** — Install `fast-check` (`devDependency`) and write deterministic unit tests + 10,000-run property-based tests (`tests/unit/split.test.ts`, `tests/unit/share-status.test.ts`)
-- **Git Branch & Sync:** Working on feature branch **`feat/002-weighted-split-engine`** (branched from `main` at `96b54b7`, pushed & synced with `origin/feat/002-weighted-split-engine`).
+- **Active Slice:** Ready to slice **`Slice 003` — Shareable Session Link, UPI Pay & "I've Paid" Claim (`FEAT-03`)** (see [`docs/tasks/README.md`](./tasks/README.md))
+- **Progress:** **`Slice 001` (`FEAT-01`)** and **`Slice 002` (`FEAT-02`)** are **Completed** and merged into `main` (`96b54b7` and `370415a`).
+- **Next Step:** Slice `FEAT-03` into `docs/tasks/003-public-session-upi-claims.md` and begin implementation on `feat/003-public-session-upi-claims`.
+- **Git Branch & Sync:** Working on feature branch **`feat/003-public-session-upi-claims`** (branched from `main` at `370415a`, pushed & synced with `origin/feat/003-public-session-upi-claims`).
 - **Local Services:** Docker Compose Postgres 16 container (`turf-tracker-postgres`, port `5432`) has migrations `0000_init_feat01.sql` and `0001_fix_upi_vpa_check_regex.sql` applied cleanly.
-- **Verification Status:** `pnpm typecheck` and `pnpm lint` (73 files) pass cleanly.
+- **Verification Status:** `pnpm typecheck`, `pnpm lint` (82 files), `pnpm test` (`62/62` tests including 10,000-run `fast-check` property test), and `pnpm build` (12/12 pages + all API routes) all pass cleanly.
 
 ### Key Conventions & Environment Notes for New Agents
-- **Feature Branch Discipline:** Never commit feature tasks directly to `main`—develop active slices on a dedicated feature branch (currently `feat/002-weighted-split-engine`) and merge via PR/merge commit once verified.
+- **Feature Branch Discipline:** Never commit feature tasks directly to `main`—develop active slices on a dedicated feature branch (currently `feat/003-public-session-upi-claims`) and merge via PR/merge commit once verified.
 - **One Table Per Schema File:** Keep each database table in its own file under `src/server/db/schema/` and re-export from `src/server/db/schema/index.ts`. Always derive model types with `InferSelectModel` and `InferInsertModel` from `drizzle-orm` (see [`docs/rules/code-standards.md`](./rules/code-standards.md)).
 - **Class-Based Services & JSDoc:** Implement services as classes (e.g., `GroupService`) with a lazy `this.db` getter, optional constructor DB provider for tests, exported singleton (`groupService`), and JSDoc comments explaining the class and every method.
 - **Standard Status Definitions:** Import reusable status constants (`NOT_FOUND`, `UNAUTHORIZED`, `CONFLICT`, `UNPROCESSABLE_ENTITY`, `SUCCESS`, `CREATED`, etc.) from [`src/constants/errors.ts`](../src/constants/errors.ts) and throw `DomainError.from(NOT_FOUND, 'Custom contextual message')` instead of hardcoding codes or creating entity-specific error entries.
@@ -103,3 +103,18 @@
 - **18:15 IST** — **Sliced `FEAT-02` into `Slice 002`** ([`docs/tasks/002-weighted-split-engine.md`](./tasks/002-weighted-split-engine.md), 8 atomic microtasks, no SQL migration required):
   - Locked decisions: allow publishing all-`CUSTOM` unrecovered gaps only with explicit `allowUnrecoveredGap: true` confirmation; fall back to `STUDENT`-tier largest-remainder distribution when 0 `FULL` attendees exist; idempotent `POST /publish` leaving `credit_applied_paise = 0` for `FEAT-05`; live client-side preview + server verify & publish UX on `/sessions/[sessionId]`.
 - **18:42 IST** (`8fc9fbe`) — **`TASK-01` Completed:** Implemented pure framework-free integer-paise split engine ([`src/domain/split.ts`](../src/domain/split.ts) using `BigInt` numerators, exact integer remainders, deterministic `playerId` tie-break, round-robin when `leftover > recipients.length`, `FULL` → `STUDENT` fallback, `CUSTOM > total` rejection, and `UNRECOVERED_GAP` warning) and share status helpers ([`src/domain/share-status.ts`](../src/domain/share-status.ts)). Set repo-local `core.autocrlf = input` to prevent Windows CRLF checkout drift.
+- **22:46 IST** (`542eaba`) — **`TASK-02` Completed:** Installed `fast-check@4.11.0` (`devDependency`); wrote deterministic unit tests + a **10,000-run `fast-check` property test** ([`tests/unit/split.test.ts`](../tests/unit/split.test.ts)) proving exact paise conservation, non-negativity, tier invariants, and input-order invariance, plus share-status unit tests ([`tests/unit/share-status.test.ts`](../tests/unit/share-status.test.ts)).
+- **23:06 IST** (`3949dbd`) — **`TASK-03` Completed:** Created Zod v4 split preview & publish contracts ([`src/contracts/split.ts`](../src/contracts/split.ts)) — `PreviewSplitInputSchema`, `SplitPreviewWarningSchema`, `SplitPreviewShareDtoSchema`, `SplitPreviewDtoSchema`, and `PublishSessionInputSchema`.
+- **23:16 IST** (`05efc58`) — **`TASK-04` Completed:** Implemented class-based `SessionSplitService` ([`src/server/services/session-split.service.ts`](../src/server/services/session-split.service.ts)) with `previewSplit()` (read-only tenant-checked dry-run) and transactional `publishSession()` (`FOR UPDATE OF sessions` lock, idempotent publish, `allowUnrecoveredGap` gate, `creditAppliedPaise = 0` hook for `FEAT-05`, auto-`SETTLED` when all shares settle, and 5-attempt Postgres `23505` savepoint retry on `publicSlug`) plus contract/helper tests ([`tests/unit/split-contracts.test.ts`](../tests/unit/split-contracts.test.ts)).
+- **23:19 IST** (`2d77c6b`) — **`TASK-05` Completed:** Wired thin Route Handlers for `POST /api/v1/sessions/:sessionId/preview-split` ([`src/app/api/v1/sessions/[sessionId]/preview-split/route.ts`](../src/app/api/v1/sessions/[sessionId]/preview-split/route.ts)) and `POST /api/v1/sessions/:sessionId/publish` ([`src/app/api/v1/sessions/[sessionId]/publish/route.ts`](../src/app/api/v1/sessions/[sessionId]/publish/route.ts)) with optional JSON body parsing.
+- **23:21 IST** (`1315bca`) — **`TASK-06` Completed:** Added `usePreviewSplitMutation()` and `usePublishSessionMutation()` with Zod runtime validation and detail/group cache updates in [`src/lib/queries/sessions.ts`](../src/lib/queries/sessions.ts).
+- **23:28 IST** (`1fc3745`) — **`TASK-07` Completed:** Built `<SplitPreviewCard>` ([`src/components/organizer/split-preview-card.tsx`](../src/components/organizer/split-preview-card.tsx)) with live pure-domain share breakdown, exact-sum badge, `CUSTOM > Total` error alert, and amber unrecovered-gap confirmation checkbox, and `<PublishedSessionBanner>` ([`src/components/organizer/published-session-banner.tsx`](../src/components/organizer/published-session-banner.tsx)) with copyable `/s/[slug]` link and finalized shares.
+- **23:44 IST** (`6d9737e`) — **`TASK-08` Completed & `Slice 002` Closed:** Wired `<SplitPreviewCard>`, `<PublishedSessionBanner>`, and the sequential `PATCH` → `POST /preview-split` → `POST /publish` flow into [`src/app/(organizer)/sessions/[sessionId]/page.tsx`](../src/app/(organizer)/sessions/[sessionId]/page.tsx). Verified full `pnpm typecheck && pnpm lint && pnpm test && pnpm build` (`62/62` tests, `12/12` pages) and marked `Slice 002` `Completed` in [`docs/tasks/README.md`](./tasks/README.md).
+
+---
+
+## 2026-12-02 (IST +05:30)
+
+### Slice 002 Manual Testing Bug Fix, Merge to `main` & `Slice 003` Branch Setup
+- **00:13 IST** (`2654684`) — **Nested `<form>` Bug Fix:** Replaced the outer `<form>` wrapper in [`src/app/(organizer)/sessions/[sessionId]/page.tsx`](../src/app/(organizer)/sessions/[sessionId]/page.tsx) with a `<div>` and wired `Save Draft` via `onClick={handleSave}`, fixing the nested `<form>` DOM error when **Quick-Add Player** (`<PlayerForm>`) opens inside `<AttendeePicker>`.
+- **00:14 IST** (`370415a`) — **Merged `Slice 002` to `main`:** Pushed `feat/002-weighted-split-engine`, merged into `main` (`--no-ff`), pushed `origin/main`, and created feature branch **`feat/003-public-session-upi-claims`**.
