@@ -2,17 +2,17 @@
 
 > **Purpose:** Living handoff log for both developers and new AI agents. Read this alongside [`AGENTS.md`](../AGENTS.md), [`docs/PRD.md`](./PRD.md), [`docs/ARCHITECTURE.md`](./ARCHITECTURE.md), and [`docs/tasks/README.md`](./tasks/README.md) to get instant context on what is already built, conventions agreed upon during reviews, and what comes next.
 >
-> **Last Updated:** `2026-12-01 01:03 IST (+05:30)`
+> **Last Updated:** `2026-12-01 16:51 IST (+05:30)`
 
 ---
 
 ## Current Handoff Snapshot
 
-- **Active Slice:** `Slice 001` — Organizer Account, Group Roster & Itemized Session Builder (`FEAT-01`) in [`docs/tasks/001-organizer-groups-sessions.md`](./tasks/001-organizer-groups-sessions.md)
-- **Progress:** **15 / 23 microtasks completed** (`TASK-01` through `TASK-15` committed — entire backend layer complete!)
-- **Next Microtask:** **`TASK-16`** — Better-Auth Client (`src/lib/auth-client.ts`), Typed API Fetcher (`src/lib/api-client.ts`) & React Query Provider (`src/components/providers.tsx`)
-- **Git Branch & Sync:** Working on feature branch **`feat/001-organizer-groups-sessions`** (`238521c`, pushed & synced with `origin/feat/001-organizer-groups-sessions`). `main` is at `a2eb8ca`.
+- **Active Slice:** `Slice 001` — Organizer Account, Group Roster & Itemized Session Builder (`FEAT-01`) in [`docs/tasks/001-organizer-groups-sessions.md`](./tasks/001-organizer-groups-sessions.md) — **COMPLETED (23 / 23 microtasks)**!
+- **Next Recommended Slice:** **`Slice 002` (`FEAT-02`)** — Weighted Split Engine (`002-weighted-split-engine.md`: `FULL` / `STUDENT` / `CUSTOM` split math, deterministic largest-remainder paise rounding, `preview-split`, and `POST /publish`) via the `slice` skill.
+- **Git Branch & Sync:** Feature branch **`feat/001-organizer-groups-sessions`** is at `0ef1865` (commits `ee92fb2`..`0ef1865` + this `MEMORY.md` update ready to push & PR into `main`, which is at `a2eb8ca`).
 - **Local Services:** Docker Compose Postgres 16 container (`turf-tracker-postgres`, port `5432`) has migration `0000_init_feat01.sql` applied cleanly.
+- **Verification Status:** `pnpm typecheck`, `pnpm lint` (71 files), `pnpm test` (33/33 unit tests), and `pnpm build` (Next.js 16.4.6 Turbopack, 12/12 routes) all pass cleanly.
 
 ### Key Conventions & Environment Notes for New Agents
 - **Feature Branch Discipline:** Never commit feature tasks directly to `main`—develop active slices on a dedicated feature branch (currently `feat/001-organizer-groups-sessions`) and merge via PR.
@@ -23,7 +23,7 @@
 - **Zod v4 Syntax:** Always use Zod v4 top-level validators (`z.email()`, `z.uuid()`, `z.cuid()`, `z.url()`, `z.iso.datetime()`, `z.iso.date()`), never deprecated v3 chained methods (see [`AGENTS.md`](../AGENTS.md)).
 - **Money & Weights:** Store all currency in integer **paise** (`Paise`) and split weights in integer **basis points** (`5000` = `0.5`).
 - **Next.js 16 `cacheComponents`:** Do **not** export `dynamic = 'force-dynamic'` or `runtime = 'nodejs'` in Route Handlers (incompatible with Next.js 16 `cacheComponents`). Run `next typegen` before `tsc --noEmit` (already wired into `pnpm typecheck`).
-- **Windows PowerShell Note:** Corepack's `pnpm.CMD` shim may fail if its cache is missing; global pnpm is at `C:\Users\LENOVO\AppData\Roaming\npm\pnpm.cmd`, or run local binaries directly from `.\node_modules\.bin\` (`next.cmd`, `tsc.cmd`, `biome.cmd`, `vitest.cmd`, `drizzle-kit.cmd`).
+- **Windows PowerShell Note:** Resolved permanently (`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` + `corepack disable pnpm` as Administrator); `pnpm` (`12.3.4`) now works directly in PowerShell.
 - **Untracked Scratch File:** `docs/PROMPT.md` is used by the developer for review notes—never stage or commit it.
 
 ---
@@ -81,3 +81,14 @@
 - **00:28 IST** (`86729f5`) — **`TASK-13` Completed:** Wired thin Route Handlers for `PATCH /api/v1/me` ([`src/app/api/v1/me/route.ts`](../src/app/api/v1/me/route.ts)) and `GET`/`POST /api/v1/groups` ([`src/app/api/v1/groups/route.ts`](../src/app/api/v1/groups/route.ts)).
 - **00:51 IST** (`7effd45`) — **`TASK-14` Completed:** Wired thin Route Handlers for `GET`/`POST /api/v1/groups/:groupId/players` ([`src/app/api/v1/groups/[groupId]/players/route.ts`](../src/app/api/v1/groups/[groupId]/players/route.ts)) and `PATCH`/`DELETE /api/v1/players/:playerId` ([`src/app/api/v1/players/[playerId]/route.ts`](../src/app/api/v1/players/[playerId]/route.ts)) with Zod v4 `z.uuid()` route-param validation.
 - **01:01 IST** (`238521c`) — **`TASK-15` Completed:** Wired thin Route Handlers for `GET`/`POST /api/v1/groups/:groupId/sessions` ([`src/app/api/v1/groups/[groupId]/sessions/route.ts`](../src/app/api/v1/groups/[groupId]/sessions/route.ts)) and `GET`/`PATCH /api/v1/sessions/:sessionId` ([`src/app/api/v1/sessions/[sessionId]/route.ts`](../src/app/api/v1/sessions/[sessionId]/route.ts)), completing the entire `Slice 001` backend API layer. Pushed to `origin/feat/001-organizer-groups-sessions`.
+
+### Slice 001 Implementation — Client State, Hooks & Organizer UI (Completion)
+- **15:28 IST** (`37783e3`) — **`TASK-16` Completed:** Installed `@tanstack/react-query@5.108.4`; created Better-Auth React client ([`src/lib/auth-client.ts`](../src/lib/auth-client.ts)) with `magicLinkClient()` + `inferAdditionalFields<AuthInstance>()`, typed `apiFetch<T>()` + `ApiClientError` ([`src/lib/api-client.ts`](../src/lib/api-client.ts)), and client `<Providers>` ([`src/components/providers.tsx`](../src/components/providers.tsx)). Pushed to GitHub.
+- **15:54 IST** (`8fb29cd`) — **`TASK-17` Completed:** Added typed TanStack Query hooks with Zod runtime response validation and cache invalidation for profile & groups ([`src/lib/queries/groups.ts`](../src/lib/queries/groups.ts)) and player rosters ([`src/lib/queries/players.ts`](../src/lib/queries/players.ts)). Pushed to GitHub.
+- **15:57 IST** (`ee92fb2`) — **`TASK-18` Completed:** Added typed session list, detail, create, and update React Query hooks ([`src/lib/queries/sessions.ts`](../src/lib/queries/sessions.ts)) with detail cache seeding and list+detail invalidation.
+- **16:02 IST** (`9a78086`) — **`TASK-19` Completed:** Mounted `<Providers>` and updated app metadata in [`src/app/layout.tsx`](../src/app/layout.tsx); built mobile-first organizer `/login` page ([`src/app/(auth)/login/page.tsx`](../src/app/(auth)/login/page.tsx)) with Zod v4 email validation, magic-link sent state, and optional Google sign-in.
+- **16:17 IST** — **Windows `pnpm` Fix:** Enabled `RemoteSigned` execution policy for `CurrentUser` and ran `corepack disable pnpm` as Admin so `pnpm` (`12.3.4`) runs directly without Corepack shim errors.
+- **16:28 IST** (`9bee15e`) — **`TASK-20` Completed:** Built `<Suspense>`-wrapped server auth-guarded `/(organizer)` layout ([`src/app/(organizer)/layout.tsx`](../src/app/(organizer)/layout.tsx)), `/onboarding` page ([`src/app/(organizer)/onboarding/page.tsx`](../src/app/(organizer)/onboarding/page.tsx)), and `<OnboardingGate>` + `<OnboardingForm>` ([`src/components/organizer/onboarding-form.tsx`](../src/components/organizer/onboarding-form.tsx)).
+- **16:36 IST** (`cc0a22d`) — **`TASK-21` Completed:** Built `/groups` dashboard ([`src/app/(organizer)/groups/page.tsx`](../src/app/(organizer)/groups/page.tsx), [`src/components/organizer/group-list.tsx`](../src/components/organizer/group-list.tsx)) with shimmer skeletons, error Retry, empty state, and inline `<CreateGroupForm>` ([`src/components/organizer/create-group-form.tsx`](../src/components/organizer/create-group-form.tsx)).
+- **16:42 IST** (`9503eff`) — **`TASK-22` Completed:** Built `/groups/[groupId]` detail page ([`src/app/(organizer)/groups/[groupId]/page.tsx`](../src/app/(organizer)/groups/[groupId]/page.tsx)) with recent sessions + draft session creator, and `<PlayerRoster>` + `<PlayerForm>` ([`src/components/organizer/player-roster.tsx`](../src/components/organizer/player-roster.tsx), [`src/components/organizer/player-form.tsx`](../src/components/organizer/player-form.tsx)).
+- **16:50 IST** (`0ef1865`) — **`TASK-23` Completed & `Slice 001` Closed:** Built `/sessions/[sessionId]` draft session builder ([`src/app/(organizer)/sessions/[sessionId]/page.tsx`](../src/app/(organizer)/sessions/[sessionId]/page.tsx)), `<ExpenseBuilder>` ([`src/components/organizer/expense-builder.tsx`](../src/components/organizer/expense-builder.tsx)), and `<AttendeePicker>` ([`src/components/organizer/attendee-picker.tsx`](../src/components/organizer/attendee-picker.tsx)). Verified full `pnpm typecheck && pnpm lint && pnpm test && pnpm build` (`33/33` tests, `12/12` routes) and marked `Slice 001` `Completed` in [`docs/tasks/README.md`](./tasks/README.md).
