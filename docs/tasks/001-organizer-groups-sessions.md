@@ -123,7 +123,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
 | `TASK-15` | API Routes | Group Sessions & Session Detail Route Handlers | `COMPLETED` |
 | `TASK-16` | Client State | Better-Auth Client, API Fetcher & Query Provider | `COMPLETED` |
 | `TASK-17` | Client Hooks | React Query Hooks for Profile, Groups & Players | `COMPLETED` |
-| `TASK-18` | Client Hooks | React Query Hooks for Sessions & Expense Builder | `TO_DO` |
+| `TASK-18` | Client Hooks | React Query Hooks for Sessions & Expense Builder | `COMPLETED` |
 | `TASK-19` | UI Routes | Root Query Provider Mount & `/login` Page | `TO_DO` |
 | `TASK-20` | UI Routes | Auth-Guarded Organizer Shell & `/onboarding` UPI VPA Page | `TO_DO` |
 | `TASK-21` | UI Components | Groups Dashboard (`/groups`) & Create Group Form | `TO_DO` |
@@ -272,7 +272,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
   1. `src/lib/queries/sessions.ts`
 - **Description:** Implement `useGroupSessionsQuery`, `useCreateSessionMutation`, `useSessionDetailQuery`, and `useUpdateSessionMutation` with cache invalidation for both session list and detail keys.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-19` [UI Routes]: Root Query Provider Mount & `/login` Page
 - **Target Files (2):**
