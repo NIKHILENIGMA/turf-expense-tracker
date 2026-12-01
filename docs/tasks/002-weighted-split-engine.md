@@ -136,7 +136,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
 | `TASK-04` | Domain Service | Class-Based `SessionSplitService` (`previewSplit`, `publishSession`) & Contract Tests | `COMPLETED` |
 | `TASK-05` | API Routes | `preview-split` & `publish` Route Handlers | `COMPLETED` |
 | `TASK-06` | Client Hooks | React Query Mutations for Split Preview & Session Publish | `COMPLETED` |
-| `TASK-07` | UI Components | Live Split Preview Card & Published Share Banner Components | `TO_DO` |
+| `TASK-07` | UI Components | Live Split Preview Card & Published Share Banner Components | `COMPLETED` |
 | `TASK-08` | UI Integration & Smoke | Wire Split Preview & Publish Flow into `/sessions/[sessionId]` + Full Build Verification | `TO_DO` |
 
 ---
@@ -193,7 +193,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
   2. `src/components/organizer/published-session-banner.tsx`
 - **Description:** Build `SplitPreviewCard` rendering a live instant breakdown powered by pure `calculateWeightedSplit()` (per-player name, tier pill, `Self · Settled` badge, exact ₹ share, `"Shares sum = ₹X"` conservation check badge, empty prompt when ₹0 or 0 attendees, inline `CUSTOM > Total` error state, amber `"Unrecovered ₹X"` warning with explicit confirmation checkbox, and **"Preview & Publish"** CTA). Build `PublishedSessionBanner` displaying the published/settled badge, finalized share breakdown with `formatInr()`, and a shareable `/s/[slug]` link card with one-tap **Copy Link** button and copied feedback.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-08` [UI Integration & Smoke]: Wire Split Preview & Publish Flow into `/sessions/[sessionId]` + Full Build Verification
 - **Target Files (1):**
