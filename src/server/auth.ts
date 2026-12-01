@@ -34,17 +34,17 @@ function createAuth() {
     }),
     // Exposes our extra Postgres `user` columns directly on `session.user` so the onboarding
     // gate and API routes do not need a second DB query to read the organizer's UPI details.
+    // Note: Drizzle maps `upiVpa` -> `upi_vpa` and `upiPayeeName` -> `upi_payee_name`, so
+    // Better-Auth's Drizzle adapter looks up the camelCase Drizzle property keys directly.
     user: {
       additionalFields: {
         upiVpa: {
           type: 'string',
           required: false,
-          fieldName: 'upi_vpa',
         },
         upiPayeeName: {
           type: 'string',
           required: false,
-          fieldName: 'upi_payee_name',
         },
       },
     },
