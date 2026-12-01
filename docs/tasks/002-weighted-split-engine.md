@@ -132,7 +132,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
 |---|---|---|---|
 | `TASK-01` | Pure Domain | Weighted Split Engine (`split.ts`) & Share Status Helper (`share-status.ts`) | `COMPLETED` |
 | `TASK-02` | Domain Tests | Deterministic Unit Tests & 10k-Run `fast-check` Property Tests | `COMPLETED` |
-| `TASK-03` | Contracts | Split Preview & Publish Zod v4 Contracts (`src/contracts/split.ts`) | `TO_DO` |
+| `TASK-03` | Contracts | Split Preview & Publish Zod v4 Contracts (`src/contracts/split.ts`) | `COMPLETED` |
 | `TASK-04` | Domain Service | Class-Based `SessionSplitService` (`previewSplit`, `publishSession`) & Contract Tests | `TO_DO` |
 | `TASK-05` | API Routes | `preview-split` & `publish` Route Handlers | `TO_DO` |
 | `TASK-06` | Client Hooks | React Query Mutations for Split Preview & Session Publish | `TO_DO` |
@@ -162,7 +162,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
   1. `src/contracts/split.ts`
 - **Description:** Define Zod v4 schemas and DTO types for `FEAT-02`: `PreviewSplitInputSchema` (optional `studentWeightBp`, optional `totalPaise`, optional `attendees[]`), `SplitPreviewShareDtoSchema`, `SplitPreviewWarningSchema`, `SplitPreviewDtoSchema`, and `PublishSessionInputSchema` (`allowUnrecoveredGap` boolean defaulting to `false`). Follow Zod v4 top-level validator rules (`z.uuid()`, etc.).
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-04` [Domain Service]: Class-Based `SessionSplitService` (`previewSplit`, `publishSession`) & Contract Tests
 - **Target Files (2):**
