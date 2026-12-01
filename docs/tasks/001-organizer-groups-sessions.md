@@ -127,7 +127,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
 | `TASK-19` | UI Routes | Root Query Provider Mount & `/login` Page | `COMPLETED` |
 | `TASK-20` | UI Routes | Auth-Guarded Organizer Shell & `/onboarding` UPI VPA Page | `COMPLETED` |
 | `TASK-21` | UI Components | Groups Dashboard (`/groups`) & Create Group Form | `COMPLETED` |
-| `TASK-22` | UI Components | Group Detail (`/groups/[groupId]`) & Player Roster Manager | `TO_DO` |
+| `TASK-22` | UI Components | Group Detail (`/groups/[groupId]`) & Player Roster Manager | `COMPLETED` |
 | `TASK-23` | UI & Smoke | Itemized Session Builder (`/sessions/[sessionId]`) & Full Build Verification | `TO_DO` |
 
 ---
@@ -307,7 +307,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
   3. `src/components/organizer/player-form.tsx`
 - **Description:** Build the group detail page showing recent sessions (with "New Session" CTA and empty state) and the player roster (shimmer skeletons, empty state, quick-add/edit player form with optional phone and default tier `FULL`/`STUDENT`/`CUSTOM`, archive action, inline field errors).
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-23` [UI & Smoke]: Itemized Session Builder (`/sessions/[sessionId]`) & Full Build Verification
 - **Target Files (3):**
