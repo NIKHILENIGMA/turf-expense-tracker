@@ -122,7 +122,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
 | `TASK-14` | API Routes | Group Players & Player Mutation Route Handlers | `COMPLETED` |
 | `TASK-15` | API Routes | Group Sessions & Session Detail Route Handlers | `COMPLETED` |
 | `TASK-16` | Client State | Better-Auth Client, API Fetcher & Query Provider | `COMPLETED` |
-| `TASK-17` | Client Hooks | React Query Hooks for Profile, Groups & Players | `TO_DO` |
+| `TASK-17` | Client Hooks | React Query Hooks for Profile, Groups & Players | `COMPLETED` |
 | `TASK-18` | Client Hooks | React Query Hooks for Sessions & Expense Builder | `TO_DO` |
 | `TASK-19` | UI Routes | Root Query Provider Mount & `/login` Page | `TO_DO` |
 | `TASK-20` | UI Routes | Auth-Guarded Organizer Shell & `/onboarding` UPI VPA Page | `TO_DO` |
@@ -265,7 +265,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
   2. `src/lib/queries/players.ts`
 - **Description:** Implement typed TanStack Query hooks (`useUpdateMeMutation`, `useGroupsQuery`, `useCreateGroupMutation`, `usePlayersQuery`, `useCreatePlayerMutation`, `useUpdatePlayerMutation`, `useArchivePlayerMutation`) with consistent query-key invalidation.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-18` [Client Hooks]: React Query Hooks for Sessions & Expense Builder
 - **Target Files (1):**
