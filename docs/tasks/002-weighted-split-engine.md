@@ -131,7 +131,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
 | Task | Layer | Title | Status |
 |---|---|---|---|
 | `TASK-01` | Pure Domain | Weighted Split Engine (`split.ts`) & Share Status Helper (`share-status.ts`) | `COMPLETED` |
-| `TASK-02` | Domain Tests | Deterministic Unit Tests & 10k-Run `fast-check` Property Tests | `TO_DO` |
+| `TASK-02` | Domain Tests | Deterministic Unit Tests & 10k-Run `fast-check` Property Tests | `COMPLETED` |
 | `TASK-03` | Contracts | Split Preview & Publish Zod v4 Contracts (`src/contracts/split.ts`) | `TO_DO` |
 | `TASK-04` | Domain Service | Class-Based `SessionSplitService` (`previewSplit`, `publishSession`) & Contract Tests | `TO_DO` |
 | `TASK-05` | API Routes | `preview-split` & `publish` Route Handlers | `TO_DO` |
@@ -155,7 +155,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
   2. `tests/unit/share-status.test.ts`
 - **Description:** Install `fast-check` as a devDependency (`pnpm add -D fast-check`). Write deterministic unit tests in `tests/unit/split.test.ts` covering the PRD canonical case (8 FULL + 4 STUDENT on ₹2,180 @ 50% = ₹218 / ₹109), odd paise remainders going to FULL first and falling back to STUDENT when 0 FULL exist, deterministic `playerId` tie-breaking, all-CUSTOM exact & unrecovered-gap cases, `CUSTOM > T` rejection, duplicate player rejection, and a **10,000-run `fast-check` property test** proving exact paise conservation (`Σ sharePaise + unrecoveredPaise === totalPaise`), non-negativity, and input-order invariance. Write unit tests in `tests/unit/share-status.test.ts` covering all status derivation branches.
 - **Verification Command:** `pnpm test tests/unit/split.test.ts tests/unit/share-status.test.ts && pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-03` [Contracts]: Split Preview & Publish Zod v4 Contracts (`src/contracts/split.ts`)
 - **Target Files (1):**
