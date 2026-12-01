@@ -5,6 +5,7 @@ import { nextCookies } from 'better-auth/next-js';
 import { magicLink } from 'better-auth/plugins';
 import { headers } from 'next/headers';
 import { Resend } from 'resend';
+import { UNAUTHORIZED } from '@/constants/errors';
 import { getServerEnv } from '@/env';
 import { getDb } from '@/server/db/client';
 import { account, session, user, verification } from '@/server/db/schema';
@@ -33,17 +34,17 @@ function createAuth() {
     }),
     // Exposes our extra Postgres `user` columns directly on `session.user` so the onboarding
     // gate and API routes do not need a second DB query to read the organizer's UPI details.
+    // Note: Drizzle maps `upiVpa` -> `upi_vpa` and `upiPayeeName` -> `upi_payee_name`, so
+    // Better-Auth's Drizzle adapter looks up the camelCase Drizzle property keys directly.
     user: {
       additionalFields: {
         upiVpa: {
           type: 'string',
           required: false,
-          fieldName: 'upi_vpa',
         },
         upiPayeeName: {
           type: 'string',
           required: false,
-          fieldName: 'upi_payee_name',
         },
       },
     },
@@ -125,7 +126,7 @@ export type OrganizerSession = NonNullable<Awaited<ReturnType<typeof getOrganize
 export async function requireOrganizer(): Promise<OrganizerSession> {
   const currentSession = await getOrganizerSession();
   if (!currentSession) {
-    throw new DomainError('UNAUTHORIZED', 'Organizer authentication required', 401);
+    throw DomainError.from(UNAUTHORIZED, 'Organizer authentication required');
   }
   return currentSession;
 }

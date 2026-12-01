@@ -2,10 +2,10 @@
 
 - **Feature ID:** `FEAT-01`
 - **Phase / Priority:** `Phase 1: MVP Core / P0`
-- **Status:** `In Progress` *(`implement` sets `In Progress` when TASK-01 starts and `Completed` when all microtasks are `COMPLETED`)*
+- **Status:** `Completed` *(`implement` sets `In Progress` when TASK-01 starts and `Completed` when all microtasks are `COMPLETED`)*
 - **Derived From:** [`docs/PRD.md`](../PRD.md), [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md)
 - **Started:** `2026-11-29`
-- **Completed:** `—`
+- **Completed:** `2026-12-01`
 
 ---
 
@@ -114,21 +114,21 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
 | `TASK-06` | Contracts | Organizer Profile & Group Zod Contracts | `COMPLETED` |
 | `TASK-07` | Contracts | Player Roster Zod Contracts & Phone Normalizer | `COMPLETED` |
 | `TASK-08` | Contracts | Session, Expense Item & Attendee Zod Contracts | `COMPLETED` |
-| `TASK-09` | Service | Organizer Profile & Group Service + Unit Tests | `TO_DO` |
-| `TASK-10` | Service | Player Roster Service + Unit Tests | `TO_DO` |
-| `TASK-11` | Service | Draft Session & Itemized Expense Service + Unit Tests | `TO_DO` |
-| `TASK-12` | API Infra | Typed HTTP Error-to-Response Mapper | `TO_DO` |
-| `TASK-13` | API Routes | `/api/v1/me` & `/api/v1/groups` Route Handlers | `TO_DO` |
-| `TASK-14` | API Routes | Group Players & Player Mutation Route Handlers | `TO_DO` |
-| `TASK-15` | API Routes | Group Sessions & Session Detail Route Handlers | `TO_DO` |
-| `TASK-16` | Client State | Better-Auth Client, API Fetcher & Query Provider | `TO_DO` |
-| `TASK-17` | Client Hooks | React Query Hooks for Profile, Groups & Players | `TO_DO` |
-| `TASK-18` | Client Hooks | React Query Hooks for Sessions & Expense Builder | `TO_DO` |
-| `TASK-19` | UI Routes | Root Query Provider Mount & `/login` Page | `TO_DO` |
-| `TASK-20` | UI Routes | Auth-Guarded Organizer Shell & `/onboarding` UPI VPA Page | `TO_DO` |
-| `TASK-21` | UI Components | Groups Dashboard (`/groups`) & Create Group Form | `TO_DO` |
-| `TASK-22` | UI Components | Group Detail (`/groups/[groupId]`) & Player Roster Manager | `TO_DO` |
-| `TASK-23` | UI & Smoke | Itemized Session Builder (`/sessions/[sessionId]`) & Full Build Verification | `TO_DO` |
+| `TASK-09` | Service | Organizer Profile & Group Service + Unit Tests | `COMPLETED` |
+| `TASK-10` | Service | Player Roster Service + Unit Tests | `COMPLETED` |
+| `TASK-11` | Service | Draft Session & Itemized Expense Service + Unit Tests | `COMPLETED` |
+| `TASK-12` | API Infra | Typed HTTP Error-to-Response Mapper | `COMPLETED` |
+| `TASK-13` | API Routes | `/api/v1/me` & `/api/v1/groups` Route Handlers | `COMPLETED` |
+| `TASK-14` | API Routes | Group Players & Player Mutation Route Handlers | `COMPLETED` |
+| `TASK-15` | API Routes | Group Sessions & Session Detail Route Handlers | `COMPLETED` |
+| `TASK-16` | Client State | Better-Auth Client, API Fetcher & Query Provider | `COMPLETED` |
+| `TASK-17` | Client Hooks | React Query Hooks for Profile, Groups & Players | `COMPLETED` |
+| `TASK-18` | Client Hooks | React Query Hooks for Sessions & Expense Builder | `COMPLETED` |
+| `TASK-19` | UI Routes | Root Query Provider Mount & `/login` Page | `COMPLETED` |
+| `TASK-20` | UI Routes | Auth-Guarded Organizer Shell & `/onboarding` UPI VPA Page | `COMPLETED` |
+| `TASK-21` | UI Components | Groups Dashboard (`/groups`) & Create Group Form | `COMPLETED` |
+| `TASK-22` | UI Components | Group Detail (`/groups/[groupId]`) & Player Roster Manager | `COMPLETED` |
+| `TASK-23` | UI & Smoke | Itemized Session Builder (`/sessions/[sessionId]`) & Full Build Verification | `COMPLETED` |
 
 ---
 
@@ -201,7 +201,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
   2. `tests/unit/groups-contracts.test.ts`
 - **Description:** Implement `updateOrganizerProfile`, `listOrganizerGroups`, `getOwnedGroup`, and `createGroup` (transactional: creates group with unguessable `publicSlug` + inserts organizer's own `is_organizer = true` player row). Add unit tests validating UPI VPA & group schemas.
 - **Verification Command:** `pnpm test tests/unit/groups-contracts.test.ts && pnpm typecheck`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-10` [Service]: Player Roster Service + Unit Tests
 - **Target Files (2):**
@@ -209,7 +209,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
   2. `tests/unit/players-contracts.test.ts`
 - **Description:** Implement `listGroupPlayers`, `createPlayer` (normalizes phone, maps Postgres unique violation to `409 PLAYER_PHONE_EXISTS`), `updatePlayer`, and `archivePlayer` (soft delete; blocks archiving organizer row with `422 CANNOT_ARCHIVE_ORGANIZER`), all enforcing tenant ownership. Add unit tests for phone normalization and custom-tier validation.
 - **Verification Command:** `pnpm test tests/unit/players-contracts.test.ts && pnpm typecheck`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-11` [Service]: Draft Session & Itemized Expense Service + Unit Tests
 - **Target Files (2):**
@@ -217,14 +217,14 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
   2. `tests/unit/sessions-contracts.test.ts`
 - **Description:** Implement `listGroupSessions`, `createDraftSession`, `getSessionDetail`, and `updateDraftSession` (transactional replacement of `expense_items` and attendee `session_shares`, server-side integer-paise `total_paise` computation, default tier carry-over with per-session override, organizer self-share marked `SETTLED`). Add unit tests for expense line-item total calculations and schema edge cases.
 - **Verification Command:** `pnpm test tests/unit/sessions-contracts.test.ts && pnpm typecheck`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-12` [API Infra]: Typed HTTP Error-to-Response Mapper
 - **Target Files (1):**
   1. `src/server/http.ts`
 - **Description:** Create `okJson(data, status)` and `handleRouteError(error)` helpers that map `DomainError`, `ZodError`, and unexpected errors into the standard `{ data } | { error: { code, message, details } }` envelope with proper HTTP status codes.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-13` [API Routes]: `/api/v1/me` & `/api/v1/groups` Route Handlers
 - **Target Files (2):**
@@ -232,7 +232,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
   2. `src/app/api/v1/groups/route.ts`
 - **Description:** Wire thin Route Handlers for `PATCH /api/v1/me` and `GET`/`POST /api/v1/groups` using `requireOrganizer()`, Zod validation, `groups.service.ts`, and `handleRouteError()`.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-14` [API Routes]: Group Players & Player Mutation Route Handlers
 - **Target Files (2):**
@@ -240,7 +240,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
   2. `src/app/api/v1/players/[playerId]/route.ts`
 - **Description:** Wire thin Route Handlers for `GET`/`POST /api/v1/groups/:groupId/players` and `PATCH`/`DELETE /api/v1/players/:playerId` using `requireOrganizer()`, Zod validation, and `players.service.ts`.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-15` [API Routes]: Group Sessions & Session Detail Route Handlers
 - **Target Files (2):**
@@ -248,7 +248,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
   2. `src/app/api/v1/sessions/[sessionId]/route.ts`
 - **Description:** Wire thin Route Handlers for `GET`/`POST /api/v1/groups/:groupId/sessions` and `GET`/`PATCH /api/v1/sessions/:sessionId` using `requireOrganizer()`, Zod validation, and `sessions.service.ts`.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-16` [Client State]: Better-Auth Client, API Fetcher & Query Provider
 - **Target Files (3):**
@@ -257,7 +257,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
   3. `src/components/providers.tsx`
 - **Description:** Install `@tanstack/react-query`. Create the Better-Auth React client (`magicLinkClient`), a typed `apiFetch<T>()` wrapper that unwraps `{ data }` or throws typed API errors, and a client `Providers` component wrapping `QueryClientProvider`.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-17` [Client Hooks]: React Query Hooks for Profile, Groups & Players
 - **Target Files (2):**
@@ -265,14 +265,14 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
   2. `src/lib/queries/players.ts`
 - **Description:** Implement typed TanStack Query hooks (`useUpdateMeMutation`, `useGroupsQuery`, `useCreateGroupMutation`, `usePlayersQuery`, `useCreatePlayerMutation`, `useUpdatePlayerMutation`, `useArchivePlayerMutation`) with consistent query-key invalidation.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-18` [Client Hooks]: React Query Hooks for Sessions & Expense Builder
 - **Target Files (1):**
   1. `src/lib/queries/sessions.ts`
 - **Description:** Implement `useGroupSessionsQuery`, `useCreateSessionMutation`, `useSessionDetailQuery`, and `useUpdateSessionMutation` with cache invalidation for both session list and detail keys.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-19` [UI Routes]: Root Query Provider Mount & `/login` Page
 - **Target Files (2):**
@@ -280,7 +280,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
   2. `src/app/(auth)/login/page.tsx`
 - **Description:** Mount `Providers` in `src/app/layout.tsx` and update app metadata title/description. Build the mobile-first `/login` page with email magic-link form (sent confirmation state + inline error) and optional Google sign-in button.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-20` [UI Routes]: Auth-Guarded Organizer Shell & `/onboarding` UPI VPA Page
 - **Target Files (3):**
@@ -289,7 +289,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
   3. `src/components/organizer/onboarding-form.tsx`
 - **Description:** Build the server-side auth-guarded `/(organizer)` layout (redirects unauthenticated users to `/login`; redirects users missing `upiVpa` to `/onboarding` unless already there) with a clean mobile top bar, plus the `/onboarding` UPI VPA + payee name form with inline validation errors.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-21` [UI Components]: Groups Dashboard (`/groups`) & Create Group Form
 - **Target Files (3):**
@@ -298,7 +298,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
   3. `src/components/organizer/create-group-form.tsx`
 - **Description:** Build the organizer groups dashboard with shimmer skeleton cards while loading, empty-state card ("Create your first group" CTA), error banner with Retry, and inline-validated group creation form (group name + default student weight slider/select).
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-22` [UI Components]: Group Detail (`/groups/[groupId]`) & Player Roster Manager
 - **Target Files (3):**
@@ -307,7 +307,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
   3. `src/components/organizer/player-form.tsx`
 - **Description:** Build the group detail page showing recent sessions (with "New Session" CTA and empty state) and the player roster (shimmer skeletons, empty state, quick-add/edit player form with optional phone and default tier `FULL`/`STUDENT`/`CUSTOM`, archive action, inline field errors).
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-23` [UI & Smoke]: Itemized Session Builder (`/sessions/[sessionId]`) & Full Build Verification
 - **Target Files (3):**
@@ -316,16 +316,20 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
   3. `src/components/organizer/attendee-picker.tsx`
 - **Description:** Build the draft session builder page: session metadata header, dynamic itemized expense builder (`TURF`, `WATER`, `BALL`, `OTHER` with unit cost in ₹ → integer paise, quantity, and live ₹ total), attendee roster picker with quick-add new player and per-session tier override (showing `Self · Settled` badge for organizer), and save feedback. Run full workspace verification (`typecheck`, `lint`, `test`, `build`).
 - **Verification Command:** `pnpm typecheck && pnpm lint && pnpm test && pnpm build`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ---
 
 ## 6. Where We Ended & Continuity Notes
-*(To be filled out by the implementation agent once all microtasks are complete)*
 
-- **Final Status:** `—`
+- **Final Status:** `Completed` (`2026-12-01`) — All **23 / 23 microtasks** implemented, verified (`typecheck`, `lint`, `33/33` Vitest unit tests, production `next build`), and committed atomically on `feat/001-organizer-groups-sessions`.
 - **Files Modified / Created:**
-  - `—`
+  - **Data Layer & Migration:** `src/server/db/schema/{user,session,account,verification,group,player,turf-session,expense-item,session-share,index}.ts`, `drizzle/0000_init_feat01.sql`
+  - **Auth & Contracts:** `src/env.ts`, `src/server/auth.ts`, `src/app/api/auth/[...all]/route.ts`, `src/contracts/{me,groups,players,sessions}.ts`
+  - **Services, HTTP & API Routes:** `src/constants/{errors,slug}.ts`, `src/utils/slug.ts`, `src/server/errors.ts`, `src/server/http.ts`, `src/server/services/{groups,players,sessions}.service.ts`, `src/app/api/v1/{me,groups,groups/[groupId]/players,players/[playerId],groups/[groupId]/sessions,sessions/[sessionId]}/route.ts`, `tests/unit/{groups,players,sessions}-contracts.test.ts`
+  - **Client State & Hooks:** `src/lib/{auth-client,api-client}.ts`, `src/components/providers.tsx`, `src/lib/queries/{groups,players,sessions}.ts`
+  - **Organizer UI Routes & Components:** `src/app/layout.tsx`, `src/app/(auth)/login/page.tsx`, `src/app/(organizer)/{layout,onboarding/page,groups/page,groups/[groupId]/page,sessions/[sessionId]/page}.tsx`, `src/components/organizer/{onboarding-form,group-list,create-group-form,player-roster,player-form,expense-builder,attendee-picker}.tsx`
 - **Known Limitations / Deferred to Future Slices:**
   - Weighted split calculation (`preview-split`) and publishing (`POST /publish`) are deferred to Slice `002` (`FEAT-02`).
+  - Public session link `/s/[slug]` and UPI deep links belong to Slice `003` (`FEAT-03`).
 - **Recommended Next Slice:** `002-weighted-split-engine.md` (`FEAT-02`)
