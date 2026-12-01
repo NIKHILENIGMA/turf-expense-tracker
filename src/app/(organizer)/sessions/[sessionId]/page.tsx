@@ -3,7 +3,7 @@
 import { AlertCircle, ArrowLeft, CheckCircle2, Loader2, RefreshCw, Save } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { type FormEvent, useEffect, useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { AttendeePicker, type DraftAttendeeRow } from '@/components/organizer/attendee-picker';
 import {
   computeDraftExpenseTotalPaise,
@@ -234,8 +234,7 @@ export default function SessionBuilderPage() {
     return { ok: true, payload: validated.data };
   }
 
-  async function handleSave(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function handleSave() {
     setSaveError(null);
     setPublishError(null);
     setSavedNotice(false);
@@ -288,7 +287,7 @@ export default function SessionBuilderPage() {
   }
 
   return (
-    <form onSubmit={handleSave} noValidate className="space-y-6 pb-8">
+    <div className="space-y-6 pb-8">
       <div className="space-y-2">
         <Link
           href={`/groups/${session.groupId}`}
@@ -482,7 +481,7 @@ export default function SessionBuilderPage() {
             </div>
           </div>
 
-          <Button type="submit" variant="outline" size="lg" disabled={isBusy}>
+          <Button type="button" variant="outline" size="lg" disabled={isBusy} onClick={handleSave}>
             {updateSession.isPending && !isPublishing ? (
               <>
                 <Loader2 className="size-4 animate-spin" />
@@ -497,6 +496,6 @@ export default function SessionBuilderPage() {
           </Button>
         </div>
       ) : null}
-    </form>
+    </div>
   );
 }
