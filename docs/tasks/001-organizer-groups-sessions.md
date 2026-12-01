@@ -124,7 +124,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
 | `TASK-16` | Client State | Better-Auth Client, API Fetcher & Query Provider | `COMPLETED` |
 | `TASK-17` | Client Hooks | React Query Hooks for Profile, Groups & Players | `COMPLETED` |
 | `TASK-18` | Client Hooks | React Query Hooks for Sessions & Expense Builder | `COMPLETED` |
-| `TASK-19` | UI Routes | Root Query Provider Mount & `/login` Page | `TO_DO` |
+| `TASK-19` | UI Routes | Root Query Provider Mount & `/login` Page | `COMPLETED` |
 | `TASK-20` | UI Routes | Auth-Guarded Organizer Shell & `/onboarding` UPI VPA Page | `TO_DO` |
 | `TASK-21` | UI Components | Groups Dashboard (`/groups`) & Create Group Form | `TO_DO` |
 | `TASK-22` | UI Components | Group Detail (`/groups/[groupId]`) & Player Roster Manager | `TO_DO` |
@@ -280,7 +280,7 @@ All endpoints return `{ data }` on success or `{ error: { code, message, details
   2. `src/app/(auth)/login/page.tsx`
 - **Description:** Mount `Providers` in `src/app/layout.tsx` and update app metadata title/description. Build the mobile-first `/login` page with email magic-link form (sent confirmation state + inline error) and optional Google sign-in button.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-20` [UI Routes]: Auth-Guarded Organizer Shell & `/onboarding` UPI VPA Page
 - **Target Files (3):**
