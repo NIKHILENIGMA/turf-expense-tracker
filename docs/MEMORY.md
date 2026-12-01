@@ -2,20 +2,21 @@
 
 > **Purpose:** Living handoff log for both developers and new AI agents. Read this alongside [`AGENTS.md`](../AGENTS.md), [`docs/PRD.md`](./PRD.md), [`docs/ARCHITECTURE.md`](./ARCHITECTURE.md), and [`docs/tasks/README.md`](./tasks/README.md) to get instant context on what is already built, conventions agreed upon during reviews, and what comes next.
 >
-> **Last Updated:** `2026-12-01 16:51 IST (+05:30)`
+> **Last Updated:** `2026-12-01 18:44 IST (+05:30)`
 
 ---
 
 ## Current Handoff Snapshot
 
-- **Active Slice:** `Slice 001` — Organizer Account, Group Roster & Itemized Session Builder (`FEAT-01`) in [`docs/tasks/001-organizer-groups-sessions.md`](./tasks/001-organizer-groups-sessions.md) — **COMPLETED (23 / 23 microtasks)**!
-- **Next Recommended Slice:** **`Slice 002` (`FEAT-02`)** — Weighted Split Engine (`002-weighted-split-engine.md`: `FULL` / `STUDENT` / `CUSTOM` split math, deterministic largest-remainder paise rounding, `preview-split`, and `POST /publish`) via the `slice` skill.
-- **Git Branch & Sync:** Feature branch **`feat/001-organizer-groups-sessions`** is at `0ef1865` (commits `ee92fb2`..`0ef1865` + this `MEMORY.md` update ready to push & PR into `main`, which is at `a2eb8ca`).
-- **Local Services:** Docker Compose Postgres 16 container (`turf-tracker-postgres`, port `5432`) has migration `0000_init_feat01.sql` applied cleanly.
-- **Verification Status:** `pnpm typecheck`, `pnpm lint` (71 files), `pnpm test` (33/33 unit tests), and `pnpm build` (Next.js 16.4.6 Turbopack, 12/12 routes) all pass cleanly.
+- **Active Slice:** `Slice 002` — Weighted Split Engine (`FEAT-02`) in [`docs/tasks/002-weighted-split-engine.md`](./tasks/002-weighted-split-engine.md)
+- **Progress:** **1 / 8 microtasks completed** (`TASK-01` committed — pure integer-paise split engine & share status helpers complete; `Slice 001` / `FEAT-01` is **Completed** and merged into `main` at `96b54b7`)
+- **Next Microtask:** **`TASK-02`** — Install `fast-check` (`devDependency`) and write deterministic unit tests + 10,000-run property-based tests (`tests/unit/split.test.ts`, `tests/unit/share-status.test.ts`)
+- **Git Branch & Sync:** Working on feature branch **`feat/002-weighted-split-engine`** (branched from `main` at `96b54b7`, pushed & synced with `origin/feat/002-weighted-split-engine`).
+- **Local Services:** Docker Compose Postgres 16 container (`turf-tracker-postgres`, port `5432`) has migrations `0000_init_feat01.sql` and `0001_fix_upi_vpa_check_regex.sql` applied cleanly.
+- **Verification Status:** `pnpm typecheck` and `pnpm lint` (73 files) pass cleanly.
 
 ### Key Conventions & Environment Notes for New Agents
-- **Feature Branch Discipline:** Never commit feature tasks directly to `main`—develop active slices on a dedicated feature branch (currently `feat/001-organizer-groups-sessions`) and merge via PR.
+- **Feature Branch Discipline:** Never commit feature tasks directly to `main`—develop active slices on a dedicated feature branch (currently `feat/002-weighted-split-engine`) and merge via PR/merge commit once verified.
 - **One Table Per Schema File:** Keep each database table in its own file under `src/server/db/schema/` and re-export from `src/server/db/schema/index.ts`. Always derive model types with `InferSelectModel` and `InferInsertModel` from `drizzle-orm` (see [`docs/rules/code-standards.md`](./rules/code-standards.md)).
 - **Class-Based Services & JSDoc:** Implement services as classes (e.g., `GroupService`) with a lazy `this.db` getter, optional constructor DB provider for tests, exported singleton (`groupService`), and JSDoc comments explaining the class and every method.
 - **Standard Status Definitions:** Import reusable status constants (`NOT_FOUND`, `UNAUTHORIZED`, `CONFLICT`, `UNPROCESSABLE_ENTITY`, `SUCCESS`, `CREATED`, etc.) from [`src/constants/errors.ts`](../src/constants/errors.ts) and throw `DomainError.from(NOT_FOUND, 'Custom contextual message')` instead of hardcoding codes or creating entity-specific error entries.
@@ -23,7 +24,7 @@
 - **Zod v4 Syntax:** Always use Zod v4 top-level validators (`z.email()`, `z.uuid()`, `z.cuid()`, `z.url()`, `z.iso.datetime()`, `z.iso.date()`), never deprecated v3 chained methods (see [`AGENTS.md`](../AGENTS.md)).
 - **Money & Weights:** Store all currency in integer **paise** (`Paise`) and split weights in integer **basis points** (`5000` = `0.5`).
 - **Next.js 16 `cacheComponents`:** Do **not** export `dynamic = 'force-dynamic'` or `runtime = 'nodejs'` in Route Handlers (incompatible with Next.js 16 `cacheComponents`). Run `next typegen` before `tsc --noEmit` (already wired into `pnpm typecheck`).
-- **Windows PowerShell Note:** Resolved permanently (`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` + `corepack disable pnpm` as Administrator); `pnpm` (`12.3.4`) now works directly in PowerShell.
+- **Windows PowerShell Note:** Resolved permanently (`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` + `corepack disable pnpm` as Administrator); `pnpm` (`12.3.4`) now works directly in PowerShell. Repo-local `git config core.autocrlf input` is also enabled so branch checkouts preserve LF line endings for Biome.
 - **Untracked Scratch File:** `docs/PROMPT.md` is used by the developer for review notes—never stage or commit it.
 
 ---
@@ -92,3 +93,13 @@
 - **16:36 IST** (`cc0a22d`) — **`TASK-21` Completed:** Built `/groups` dashboard ([`src/app/(organizer)/groups/page.tsx`](../src/app/(organizer)/groups/page.tsx), [`src/components/organizer/group-list.tsx`](../src/components/organizer/group-list.tsx)) with shimmer skeletons, error Retry, empty state, and inline `<CreateGroupForm>` ([`src/components/organizer/create-group-form.tsx`](../src/components/organizer/create-group-form.tsx)).
 - **16:42 IST** (`9503eff`) — **`TASK-22` Completed:** Built `/groups/[groupId]` detail page ([`src/app/(organizer)/groups/[groupId]/page.tsx`](../src/app/(organizer)/groups/[groupId]/page.tsx)) with recent sessions + draft session creator, and `<PlayerRoster>` + `<PlayerForm>` ([`src/components/organizer/player-roster.tsx`](../src/components/organizer/player-roster.tsx), [`src/components/organizer/player-form.tsx`](../src/components/organizer/player-form.tsx)).
 - **16:50 IST** (`0ef1865`) — **`TASK-23` Completed & `Slice 001` Closed:** Built `/sessions/[sessionId]` draft session builder ([`src/app/(organizer)/sessions/[sessionId]/page.tsx`](../src/app/(organizer)/sessions/[sessionId]/page.tsx)), `<ExpenseBuilder>` ([`src/components/organizer/expense-builder.tsx`](../src/components/organizer/expense-builder.tsx)), and `<AttendeePicker>` ([`src/components/organizer/attendee-picker.tsx`](../src/components/organizer/attendee-picker.tsx)). Verified full `pnpm typecheck && pnpm lint && pnpm test && pnpm build` (`33/33` tests, `12/12` routes) and marked `Slice 001` `Completed` in [`docs/tasks/README.md`](./tasks/README.md).
+
+### Slice 001 End-to-End Manual Testing, Bug Fixes & Merge to `main`
+- **17:35 IST** (`1444a15`) — **Auth Adapter Bug Fix:** Removed `fieldName: 'upi_vpa'` and `fieldName: 'upi_payee_name'` in [`src/server/auth.ts`](../src/server/auth.ts) — Better-Auth's Drizzle adapter looks up camelCase JS property keys (`upiVpa`, `upiPayeeName`) on the Drizzle `user` schema rather than raw SQL column names.
+- **17:35 IST** (`5834fee`) — **Postgres UPI CHECK Bug Fix:** Clamped the `upi_vpa` regex quantifier from `{2,256}` to `{2,255}` (PostgreSQL POSIX `DUPMAX = 255`) in [`src/server/db/schema/user.ts`](../src/server/db/schema/user.ts) and [`src/contracts/me.ts`](../src/contracts/me.ts), and generated + applied migration [`drizzle/0001_fix_upi_vpa_check_regex.sql`](../drizzle/0001_fix_upi_vpa_check_regex.sql). Verified full `FEAT-01` user flow end-to-end (`/login` → `/onboarding` → `/groups` → `/groups/[groupId]` → `/sessions/[sessionId]`).
+- **17:45 IST** (`96b54b7`) — **Merged `Slice 001` to `main`:** Merged `feat/001-organizer-groups-sessions` into `main` (`--no-ff`), pushed `origin/main`, and created feature branch **`feat/002-weighted-split-engine`**.
+
+### Slice 002 Planning & Implementation — Weighted Split Engine (`FEAT-02`)
+- **18:15 IST** — **Sliced `FEAT-02` into `Slice 002`** ([`docs/tasks/002-weighted-split-engine.md`](./tasks/002-weighted-split-engine.md), 8 atomic microtasks, no SQL migration required):
+  - Locked decisions: allow publishing all-`CUSTOM` unrecovered gaps only with explicit `allowUnrecoveredGap: true` confirmation; fall back to `STUDENT`-tier largest-remainder distribution when 0 `FULL` attendees exist; idempotent `POST /publish` leaving `credit_applied_paise = 0` for `FEAT-05`; live client-side preview + server verify & publish UX on `/sessions/[sessionId]`.
+- **18:42 IST** (`8fc9fbe`) — **`TASK-01` Completed:** Implemented pure framework-free integer-paise split engine ([`src/domain/split.ts`](../src/domain/split.ts) using `BigInt` numerators, exact integer remainders, deterministic `playerId` tie-break, round-robin when `leftover > recipients.length`, `FULL` → `STUDENT` fallback, `CUSTOM > total` rejection, and `UNRECOVERED_GAP` warning) and share status helpers ([`src/domain/share-status.ts`](../src/domain/share-status.ts)). Set repo-local `core.autocrlf = input` to prevent Windows CRLF checkout drift.
