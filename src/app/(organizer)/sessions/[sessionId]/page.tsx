@@ -3,25 +3,33 @@
 import { AlertCircle, ArrowLeft, CheckCircle2, Loader2, RefreshCw, Save } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { type FormEvent, useEffect, useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { AttendeePicker, type DraftAttendeeRow } from '@/components/organizer/attendee-picker';
 import {
   computeDraftExpenseTotalPaise,
   type DraftExpenseRow,
   ExpenseBuilder,
 } from '@/components/organizer/expense-builder';
+import { PublishedSessionBanner } from '@/components/organizer/published-session-banner';
+import { SplitPreviewCard } from '@/components/organizer/split-preview-card';
 import { Button } from '@/components/ui/button';
 import { STUDENT_WEIGHT_BP_MAX, STUDENT_WEIGHT_BP_MIN } from '@/contracts/groups';
 import {
   type AttendeeInput,
   type ExpenseItemInput,
   type SessionDetailDto,
+  type UpdateSessionInput,
   UpdateSessionInputSchema,
 } from '@/contracts/sessions';
 import { formatInr, paiseToRupees, rupeesToPaise } from '@/domain/money';
 import { isApiClientError } from '@/lib/api-client';
 import { usePlayersQuery } from '@/lib/queries/players';
-import { useSessionDetailQuery, useUpdateSessionMutation } from '@/lib/queries/sessions';
+import {
+  usePreviewSplitMutation,
+  usePublishSessionMutation,
+  useSessionDetailQuery,
+  useUpdateSessionMutation,
+} from '@/lib/queries/sessions';
 
 function SessionBuilderSkeleton() {
   return (
@@ -67,6 +75,8 @@ export default function SessionBuilderPage() {
   const session = sessionQuery.data;
   const playersQuery = usePlayersQuery(session?.groupId ?? '');
   const updateSession = useUpdateSessionMutation(sessionId);
+  const previewSplit = usePreviewSplitMutation(sessionId);
+  const publishSession = usePublishSessionMutation(sessionId);
 
   const titleId = useId();
   const dateId = useId();
@@ -83,6 +93,7 @@ export default function SessionBuilderPage() {
   const [expenseRows, setExpenseRows] = useState<DraftExpenseRow[]>([]);
   const [attendeeRows, setAttendeeRows] = useState<DraftAttendeeRow[]>([]);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [publishError, setPublishError] = useState<string | null>(null);
   const [savedNotice, setSavedNotice] = useState(false);
 
   useEffect(() => {
@@ -142,12 +153,12 @@ export default function SessionBuilderPage() {
 
   const isDraft = session.status === 'DRAFT';
   const liveTotalPaise = computeDraftExpenseTotalPaise(expenseRows);
+  const isPublishing = previewSplit.isPending || publishSession.isPending;
+  const isBusy = updateSession.isPending || isPublishing;
 
-  async function handleSave(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setSaveError(null);
-    setSavedNotice(false);
-
+  function buildValidatedDraftPayload():
+    | { ok: true; payload: UpdateSessionInput }
+    | { ok: false; error: string } {
     const parsedExpenses: ExpenseItemInput[] = [];
     for (let i = 0; i < expenseRows.length; i++) {
       const row = expenseRows[i];
@@ -156,16 +167,19 @@ export default function SessionBuilderPage() {
       const quantity = Number(row.quantity);
 
       if (!row.label.trim()) {
-        setSaveError(`Expense item #${i + 1}: description is required.`);
-        return;
+        return { ok: false, error: `Expense item #${i + 1}: description is required.` };
       }
       if (!Number.isFinite(costRupees) || costRupees <= 0) {
-        setSaveError(`Expense item #${i + 1}: enter a unit cost greater than ₹0.`);
-        return;
+        return {
+          ok: false,
+          error: `Expense item #${i + 1}: enter a unit cost greater than ₹0.`,
+        };
       }
       if (!Number.isInteger(quantity) || quantity < 1 || quantity > 999) {
-        setSaveError(`Expense item #${i + 1}: quantity must be a whole number between 1 and 999.`);
-        return;
+        return {
+          ok: false,
+          error: `Expense item #${i + 1}: quantity must be a whole number between 1 and 999.`,
+        };
       }
 
       parsedExpenses.push({
@@ -184,8 +198,10 @@ export default function SessionBuilderPage() {
         if (!row.customRupees.trim() || !Number.isFinite(customRupees) || customRupees <= 0) {
           const playerName =
             playersQuery.data?.find((p) => p.id === row.playerId)?.name ?? 'Selected player';
-          setSaveError(`${playerName}: enter a custom fixed amount greater than ₹0.`);
-          return;
+          return {
+            ok: false,
+            error: `${playerName}: enter a custom fixed amount greater than ₹0.`,
+          };
         }
         customPaise = rupeesToPaise(customRupees);
       }
@@ -209,12 +225,28 @@ export default function SessionBuilderPage() {
 
     const validated = UpdateSessionInputSchema.safeParse(payload);
     if (!validated.success) {
-      setSaveError(validated.error.issues[0]?.message ?? 'Please check the session details.');
+      return {
+        ok: false,
+        error: validated.error.issues[0]?.message ?? 'Please check the session details.',
+      };
+    }
+
+    return { ok: true, payload: validated.data };
+  }
+
+  async function handleSave() {
+    setSaveError(null);
+    setPublishError(null);
+    setSavedNotice(false);
+
+    const result = buildValidatedDraftPayload();
+    if (!result.ok) {
+      setSaveError(result.error);
       return;
     }
 
     try {
-      const updated = await updateSession.mutateAsync(payload);
+      const updated = await updateSession.mutateAsync(result.payload);
       setExpenseRows(toDraftExpenses(updated));
       setAttendeeRows(toDraftAttendees(updated));
       setSavedNotice(true);
@@ -225,8 +257,37 @@ export default function SessionBuilderPage() {
     }
   }
 
+  async function handleVerifyAndPublish(options: { allowUnrecoveredGap: boolean }) {
+    setSaveError(null);
+    setPublishError(null);
+    setSavedNotice(false);
+
+    const result = buildValidatedDraftPayload();
+    if (!result.ok) {
+      setPublishError(result.error);
+      return;
+    }
+
+    try {
+      const updated = await updateSession.mutateAsync(result.payload);
+      setExpenseRows(toDraftExpenses(updated));
+      setAttendeeRows(toDraftAttendees(updated));
+
+      await previewSplit.mutateAsync({});
+      const published = await publishSession.mutateAsync({
+        allowUnrecoveredGap: options.allowUnrecoveredGap,
+      });
+      setExpenseRows(toDraftExpenses(published));
+      setAttendeeRows(toDraftAttendees(published));
+    } catch (error) {
+      setPublishError(
+        isApiClientError(error) ? error.message : 'Could not publish session. Please retry.',
+      );
+    }
+  }
+
   return (
-    <form onSubmit={handleSave} noValidate className="space-y-6 pb-8">
+    <div className="space-y-6 pb-8">
       <div className="space-y-2">
         <Link
           href={`/groups/${session.groupId}`}
@@ -252,11 +313,7 @@ export default function SessionBuilderPage() {
         </div>
       </div>
 
-      {!isDraft ? (
-        <div className="rounded-xl border border-border bg-muted/40 px-4 py-3 text-xs text-muted-foreground">
-          This session is <strong>{session.status}</strong> and is locked from draft edits.
-        </div>
-      ) : null}
+      {!isDraft ? <PublishedSessionBanner session={session} /> : null}
 
       {saveError ? (
         <div
@@ -286,7 +343,7 @@ export default function SessionBuilderPage() {
             id={titleId}
             type="text"
             value={title}
-            disabled={!isDraft || updateSession.isPending}
+            disabled={!isDraft || isBusy}
             onChange={(event) => {
               setTitle(event.target.value);
               setSavedNotice(false);
@@ -304,7 +361,7 @@ export default function SessionBuilderPage() {
               id={dateId}
               type="date"
               value={sessionDate}
-              disabled={!isDraft || updateSession.isPending}
+              disabled={!isDraft || isBusy}
               onChange={(event) => {
                 setSessionDate(event.target.value);
                 setSavedNotice(false);
@@ -321,7 +378,7 @@ export default function SessionBuilderPage() {
               id={timeId}
               type="time"
               value={startTime}
-              disabled={!isDraft || updateSession.isPending}
+              disabled={!isDraft || isBusy}
               onChange={(event) => {
                 setStartTime(event.target.value);
                 setSavedNotice(false);
@@ -341,7 +398,7 @@ export default function SessionBuilderPage() {
               max={480}
               step={30}
               value={durationMin}
-              disabled={!isDraft || updateSession.isPending}
+              disabled={!isDraft || isBusy}
               onChange={(event) => {
                 setDurationMin(event.target.value);
                 setSavedNotice(false);
@@ -367,7 +424,7 @@ export default function SessionBuilderPage() {
             max={STUDENT_WEIGHT_BP_MAX}
             step={500}
             value={studentWeightBp}
-            disabled={!isDraft || updateSession.isPending}
+            disabled={!isDraft || isBusy}
             onChange={(event) => {
               setStudentWeightBp(Number(event.target.value));
               setSavedNotice(false);
@@ -379,10 +436,11 @@ export default function SessionBuilderPage() {
 
       <ExpenseBuilder
         items={expenseRows}
-        disabled={!isDraft || updateSession.isPending}
+        disabled={!isDraft || isBusy}
         onChange={(next) => {
           setExpenseRows(next);
           setSavedNotice(false);
+          setPublishError(null);
         }}
       />
 
@@ -391,12 +449,25 @@ export default function SessionBuilderPage() {
         players={playersQuery.data ?? []}
         attendees={attendeeRows}
         studentWeightBp={studentWeightBp}
-        disabled={!isDraft || updateSession.isPending}
+        disabled={!isDraft || isBusy}
         onChange={(next) => {
           setAttendeeRows(next);
           setSavedNotice(false);
+          setPublishError(null);
         }}
       />
+
+      {isDraft ? (
+        <SplitPreviewCard
+          totalPaise={liveTotalPaise}
+          studentWeightBp={studentWeightBp}
+          attendees={attendeeRows}
+          players={playersQuery.data ?? []}
+          isPublishing={isBusy}
+          publishError={publishError}
+          onPublish={handleVerifyAndPublish}
+        />
+      ) : null}
 
       {isDraft ? (
         <div className="sticky bottom-3 z-20 flex items-center justify-between gap-3 rounded-2xl border border-border bg-background/95 p-4 shadow-md backdrop-blur supports-backdrop-filter:bg-background/85">
@@ -410,8 +481,8 @@ export default function SessionBuilderPage() {
             </div>
           </div>
 
-          <Button type="submit" size="lg" disabled={updateSession.isPending}>
-            {updateSession.isPending ? (
+          <Button type="button" variant="outline" size="lg" disabled={isBusy} onClick={handleSave}>
+            {updateSession.isPending && !isPublishing ? (
               <>
                 <Loader2 className="size-4 animate-spin" />
                 Saving…
@@ -425,6 +496,6 @@ export default function SessionBuilderPage() {
           </Button>
         </div>
       ) : null}
-    </form>
+    </div>
   );
 }
