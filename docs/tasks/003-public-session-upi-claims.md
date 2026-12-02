@@ -197,7 +197,7 @@ All handlers validate inputs with Zod v4 and return `{ data }` on success or `{ 
 | `TASK-04` | Contracts | Public Session & Claim Zod v4 Contracts & Unit Tests | `COMPLETED` |
 | `TASK-05` | Server Infra | Sliding-Window IP Rate Limiter & Unit Tests | `COMPLETED` |
 | `TASK-06` | Domain Service | Class-Based `PublicSessionService` & Service Unit Tests | `COMPLETED` |
-| `TASK-07` | API Routes | Public Session `GET` & Claims `POST` Route Handlers | `TO_DO` |
+| `TASK-07` | API Routes | Public Session `GET` & Claims `POST` Route Handlers | `COMPLETED` |
 | `TASK-08` | Client Hooks | Public Session Query (15s Polling), Claim Mutation & Device Memory | `TO_DO` |
 | `TASK-09` | UI Components | Install `qrcode` & Build `<UpiQrPanel>` (Deep Link, QR & Copy VPA) | `TO_DO` |
 | `TASK-10` | UI Components | `<PublicSessionHeader>` (Dual Recovery Bar & Breakdown) & `<PublicAttendeeList>` | `TO_DO` |
@@ -268,7 +268,7 @@ All handlers validate inputs with Zod v4 and return `{ data }` on success or `{ 
   - `GET /api/v1/public/sessions/:slug`: validates `:slug` with `PublicSlugParamSchema`, calls `publicSessionService.getPublicSessionBySlug(slug)`, returns `okJson(data)` (`Cache-Control: no-store`), and catches via `handleRouteError()`.
   - `POST /api/v1/public/sessions/:slug/claims`: enforces `publicClaimRateLimiter.check(extractClientIp(request))` (returning `429 TOO_MANY_REQUESTS` with `Retry-After` header when exceeded), validates `:slug` and JSON body via `parseJsonBody(request, CreatePublicClaimInputSchema)`, calls `publicSessionService.submitPublicClaim(slug, input)`, and returns `okJson(result, created ? CREATED.statusCode : SUCCESS.statusCode)`.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-08` [Client Hooks]: Public Session Query (15s Polling), Claim Mutation & Device Memory
 - **Target Files (1):**
