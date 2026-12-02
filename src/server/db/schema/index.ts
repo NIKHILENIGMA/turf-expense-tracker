@@ -1,6 +1,7 @@
 export * from './account';
 export * from './expense-item';
 export * from './group';
+export * from './payment';
 export * from './player';
 export * from './session';
 export * from './session-share';
