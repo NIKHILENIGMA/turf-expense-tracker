@@ -201,7 +201,7 @@ All handlers validate inputs with Zod v4 and return `{ data }` on success or `{ 
 | `TASK-08` | Client Hooks | Public Session Query (15s Polling), Claim Mutation & Device Memory | `COMPLETED` |
 | `TASK-09` | UI Components | Install `qrcode` & Build `<UpiQrPanel>` (Deep Link, QR & Copy VPA) | `COMPLETED` |
 | `TASK-10` | UI Components | `<PublicSessionHeader>` (Dual Recovery Bar & Breakdown) & `<PublicAttendeeList>` | `COMPLETED` |
-| `TASK-11` | UI Components | Responsive `<PayClaimSheet>` & `<PublicSessionView>` Interactive Shell | `TO_DO` |
+| `TASK-11` | UI Components | Responsive `<PayClaimSheet>` & `<PublicSessionView>` Interactive Shell | `COMPLETED` |
 | `TASK-12` | Route & SSR | `/s/[slug]` SSR Page with OpenGraph Metadata, Skeleton & `not-found.tsx` | `TO_DO` |
 | `TASK-13` | Verification & Smoke | End-to-End `FEAT-03` Smoke Test Suite & Full Build Verification | `TO_DO` |
 
@@ -304,7 +304,7 @@ All handlers validate inputs with Zod v4 and return `{ data }` on success or `{ 
   - Build `<PayClaimSheet>` rendering a mobile bottom-sheet / desktop modal dialog (`role="dialog"`, `aria-modal="true"`, backdrop click & `Escape` close) for the selected share: shows share breakdown (total share, credit applied, already paid, net due), embeds `<UpiQrPanel>` wired to the live claim amount so editing the amount updates the UPI URI & QR code immediately, and provides the **"I've Paid"** form (rupees input pre-filled with `netDuePaise` or existing pending claim amount, `UPI` / `CASH` mode toggle, optional note with `140`-char counter, "Remember me on this device" checkbox, stable UUID `idempotencyKey` per submission attempt, loading spinner, inline validation + `422`/`429` error display, and submitted/updated confirmation state).
   - Build `<PublicSessionView>` hydrating from SSR `initialData` via `usePublicSessionQuery(slug, initialData)`, displaying a quick **"Welcome back, <Name>"** banner for a remembered player with 1-tap reopen/status summary, live-polling indicator + manual Refresh button, non-blocking poll-error retry banner, `<PublicSessionHeader>`, `<PublicAttendeeList>`, and `<PayClaimSheet>`.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-12` [Route & SSR]: `/s/[slug]` SSR Page with OpenGraph Metadata, Skeleton & `not-found.tsx`
 - **Target Files (3):**
