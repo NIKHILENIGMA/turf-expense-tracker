@@ -199,7 +199,7 @@ All handlers validate inputs with Zod v4 and return `{ data }` on success or `{ 
 | `TASK-06` | Domain Service | Class-Based `PublicSessionService` & Service Unit Tests | `COMPLETED` |
 | `TASK-07` | API Routes | Public Session `GET` & Claims `POST` Route Handlers | `COMPLETED` |
 | `TASK-08` | Client Hooks | Public Session Query (15s Polling), Claim Mutation & Device Memory | `COMPLETED` |
-| `TASK-09` | UI Components | Install `qrcode` & Build `<UpiQrPanel>` (Deep Link, QR & Copy VPA) | `TO_DO` |
+| `TASK-09` | UI Components | Install `qrcode` & Build `<UpiQrPanel>` (Deep Link, QR & Copy VPA) | `COMPLETED` |
 | `TASK-10` | UI Components | `<PublicSessionHeader>` (Dual Recovery Bar & Breakdown) & `<PublicAttendeeList>` | `TO_DO` |
 | `TASK-11` | UI Components | Responsive `<PayClaimSheet>` & `<PublicSessionView>` Interactive Shell | `TO_DO` |
 | `TASK-12` | Route & SSR | `/s/[slug]` SSR Page with OpenGraph Metadata, Skeleton & `not-found.tsx` | `TO_DO` |
@@ -284,7 +284,7 @@ All handlers validate inputs with Zod v4 and return `{ data }` on success or `{ 
   3. `src/components/public/upi-qr-panel.tsx`
 - **Description:** Install `qrcode` and `@types/qrcode` (`pnpm add qrcode && pnpm add -D @types/qrcode`). Build client component `<UpiQrPanel>` taking `{ upiVpa, payeeName, amountPaise, sessionDate, playerName }`: computes the URI via `buildUpiPayUri()`, renders a prominent primary **"Pay ₹X via UPI"** `<a>` deep-link button, generates a scannable QR PNG data URL via `qrcode.toDataURL()` (with shimmer loading square and error fallback), and renders a copyable UPI VPA row with one-tap **Copy UPI ID** feedback. On desktop (`md:`), the QR + VPA section is expanded by default; on mobile (`< md`), it starts collapsed behind a **"Show QR code / Copy UPI ID"** toggle.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-10` [UI Components]: `<PublicSessionHeader>` (Dual Recovery Bar & Breakdown) & `<PublicAttendeeList>`
 - **Target Files (2):**
