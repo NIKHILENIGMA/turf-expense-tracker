@@ -194,7 +194,7 @@ All handlers validate inputs with Zod v4 and return `{ data }` on success or `{ 
 | `TASK-01` | Data Layer | `payments` Drizzle Schema & Enums | `COMPLETED` |
 | `TASK-02` | Data Layer | Generate & Apply `payments` SQL Migration | `COMPLETED` |
 | `TASK-03` | Pure Domain | UPI Deep-Link Builder (`upi.ts`), Recovery Summary & Unit Tests | `COMPLETED` |
-| `TASK-04` | Contracts | Public Session & Claim Zod v4 Contracts & Unit Tests | `TO_DO` |
+| `TASK-04` | Contracts | Public Session & Claim Zod v4 Contracts & Unit Tests | `COMPLETED` |
 | `TASK-05` | Server Infra | Sliding-Window IP Rate Limiter & Unit Tests | `TO_DO` |
 | `TASK-06` | Domain Service | Class-Based `PublicSessionService` & Service Unit Tests | `TO_DO` |
 | `TASK-07` | API Routes | Public Session `GET` & Claims `POST` Route Handlers | `TO_DO` |
@@ -239,7 +239,7 @@ All handlers validate inputs with Zod v4 and return `{ data }` on success or `{ 
   2. `tests/unit/public-session-contracts.test.ts`
 - **Description:** Create Zod v4 contracts in `src/contracts/public-session.ts` using top-level validators (`z.uuid()`, `z.iso.datetime()`, `z.iso.date()`): `MAX_CLAIM_AMOUNT_PAISE = 1_000_000`, `MAX_CLAIM_NOTE_LENGTH = 140`, `PublicSlugParamSchema`, `PaymentModeSchema`, `CreatePublicClaimInputSchema` (trimming blank notes to `null`), `PublicExpenseItemDtoSchema`, `PublicPendingClaimDtoSchema`, `PublicShareDtoSchema` (explicitly excluding PII such as phone/email), `PublicRecoveryDtoSchema`, `PublicSessionDtoSchema`, and `PublicClaimResultDtoSchema`. Add unit tests in `tests/unit/public-session-contracts.test.ts` validating boundaries (`amountPaise = 0`, `1`, `1_000_000`, `1_000_001`; note length `140` vs `141`; malformed slug/UUID rejection).
 - **Verification Command:** `pnpm test tests/unit/public-session-contracts.test.ts && pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-05` [Server Infra]: Sliding-Window IP Rate Limiter & Unit Tests
 - **Target Files (2):**
