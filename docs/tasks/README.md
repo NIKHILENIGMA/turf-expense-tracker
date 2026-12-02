@@ -12,7 +12,7 @@
 |---|---|---|---|---|---|---|---|---|
 | `001` | [001-organizer-groups-sessions.md](./001-organizer-groups-sessions.md) | `FEAT-01` | Phase 1: MVP Core | **P0** | `Completed` | 2026-11-29 | 2026-12-01 | Organizer sign-in (Better-Auth), mandatory UPI VPA onboarding, group & player roster management, and itemized draft session builder |
 | `002` | [002-weighted-split-engine.md](./002-weighted-split-engine.md) | `FEAT-02` | Phase 1: MVP Core | **P0** | `Completed` | 2026-12-01 | 2026-12-01 | Weighted split engine (FULL / STUDENT / CUSTOM), deterministic largest-remainder rounding, preview-split & session publish |
-| — | — | `FEAT-03` | Phase 1: MVP Core | **P0** | `Not Sliced` | — | — | Public session link `/s/[slug]`, pre-filled `upi://pay` deep link + QR fallback, and anonymous "I've Paid" claim submission |
+| `003` | [003-public-session-upi-claims.md](./003-public-session-upi-claims.md) | `FEAT-03` | Phase 1: MVP Core | **P0** | `In Progress` | 2026-12-02 | — | Public session link `/s/[slug]`, pre-filled `upi://pay` deep link + QR fallback, and anonymous "I've Paid" claim submission |
 | — | — | `FEAT-04` | Phase 1: MVP Core | **P0** | `Not Sliced` | — | — | Organizer verification queue (Approve / Edit / Reject), direct cash/UPI recording with `received_at`, and append-only reversals |
 | — | — | `FEAT-05` | Phase 1: MVP Core | **P0** | `Not Sliced` | — | — | FIFO auto-settlement across oldest unpaid shares, player credit wallet, and per-player ledger breakdown |
 | — | — | `FEAT-06` | Phase 2: Fast-Follow | **P1** | `Not Sliced` | — | — | Paying for friends (multi-player payment allocation across selected beneficiaries) |
