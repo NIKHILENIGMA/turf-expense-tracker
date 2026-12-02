@@ -195,7 +195,7 @@ All handlers validate inputs with Zod v4 and return `{ data }` on success or `{ 
 | `TASK-02` | Data Layer | Generate & Apply `payments` SQL Migration | `COMPLETED` |
 | `TASK-03` | Pure Domain | UPI Deep-Link Builder (`upi.ts`), Recovery Summary & Unit Tests | `COMPLETED` |
 | `TASK-04` | Contracts | Public Session & Claim Zod v4 Contracts & Unit Tests | `COMPLETED` |
-| `TASK-05` | Server Infra | Sliding-Window IP Rate Limiter & Unit Tests | `TO_DO` |
+| `TASK-05` | Server Infra | Sliding-Window IP Rate Limiter & Unit Tests | `COMPLETED` |
 | `TASK-06` | Domain Service | Class-Based `PublicSessionService` & Service Unit Tests | `TO_DO` |
 | `TASK-07` | API Routes | Public Session `GET` & Claims `POST` Route Handlers | `TO_DO` |
 | `TASK-08` | Client Hooks | Public Session Query (15s Polling), Claim Mutation & Device Memory | `TO_DO` |
@@ -247,7 +247,7 @@ All handlers validate inputs with Zod v4 and return `{ data }` on success or `{ 
   2. `tests/unit/rate-limit.test.ts`
 - **Description:** Implement `SlidingWindowRateLimiter` (`server-only`) with configurable `limit`, `windowMs`, injectable `now()` clock for deterministic testing, bounded memory cleanup of expired buckets, `extractClientIp(request)` (safely reading the left-most IP from `x-forwarded-for`, falling back to `x-real-ip` or `'unknown'`), and an exported `publicClaimRateLimiter` (`10` requests per `60_000` ms). Return `{ allowed, remaining, retryAfterSec }`. Add deterministic unit tests in `tests/unit/rate-limit.test.ts` verifying allow/block thresholds, sliding-window expiry recovery, per-IP isolation, and header extraction.
 - **Verification Command:** `pnpm test tests/unit/rate-limit.test.ts && pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-06` [Domain Service]: Class-Based `PublicSessionService` & Service Unit Tests
 - **Target Files (2):**
