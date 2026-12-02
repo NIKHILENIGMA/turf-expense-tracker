@@ -2,18 +2,18 @@
 
 > **Purpose:** Living handoff log for both developers and new AI agents. Read this alongside [`AGENTS.md`](../AGENTS.md), [`docs/PRD.md`](./PRD.md), [`docs/ARCHITECTURE.md`](./ARCHITECTURE.md), and [`docs/tasks/README.md`](./tasks/README.md) to get instant context on what is already built, conventions agreed upon during reviews, and what comes next.
 >
-> **Last Updated:** `2026-12-02 00:16 IST (+05:30)`
+> **Last Updated:** `2026-12-02 14:24 IST (+05:30)`
 
 ---
 
 ## Current Handoff Snapshot
 
-- **Active Slice:** Ready to slice **`Slice 003` — Shareable Session Link, UPI Pay & "I've Paid" Claim (`FEAT-03`)** (see [`docs/tasks/README.md`](./tasks/README.md))
-- **Progress:** **`Slice 001` (`FEAT-01`)** and **`Slice 002` (`FEAT-02`)** are **Completed** and merged into `main` (`96b54b7` and `370415a`).
-- **Next Step:** Slice `FEAT-03` into `docs/tasks/003-public-session-upi-claims.md` and begin implementation on `feat/003-public-session-upi-claims`.
-- **Git Branch & Sync:** Working on feature branch **`feat/003-public-session-upi-claims`** (branched from `main` at `370415a`, pushed & synced with `origin/feat/003-public-session-upi-claims`).
-- **Local Services:** Docker Compose Postgres 16 container (`turf-tracker-postgres`, port `5432`) has migrations `0000_init_feat01.sql` and `0001_fix_upi_vpa_check_regex.sql` applied cleanly.
-- **Verification Status:** `pnpm typecheck`, `pnpm lint` (82 files), `pnpm test` (`62/62` tests including 10,000-run `fast-check` property test), and `pnpm build` (12/12 pages + all API routes) all pass cleanly.
+- **Active Slice:** **`Slice 003` — Shareable Session Link, UPI Pay & "I've Paid" Claim (`FEAT-03`)** (`In Progress` — `5/13` microtasks completed: `TASK-01`–`TASK-05`; see [`docs/tasks/003-public-session-upi-claims.md`](./tasks/003-public-session-upi-claims.md))
+- **Progress:** **`Slice 001` (`FEAT-01`)** and **`Slice 002` (`FEAT-02`)** are **Completed** and merged into `main` (`96b54b7` and `370415a`). **`Slice 003` (`FEAT-03`)** data layer, pure UPI/recovery domain, Zod v4 contracts, and IP rate limiter are implemented and committed.
+- **Next Step:** Implement **`TASK-06`** (`PublicSessionService` & service unit tests) in [`docs/tasks/003-public-session-upi-claims.md`](./tasks/003-public-session-upi-claims.md) on branch `feat/003-public-session-upi-claims`.
+- **Git Branch & Sync:** Working on feature branch **`feat/003-public-session-upi-claims`** at `8310fd8` (5 commits ahead of `origin/feat/003-public-session-upi-claims`).
+- **Local Services:** Docker Compose Postgres 16 container (`turf-tracker-postgres`, port `5432`) has migrations `0000_init_feat01.sql`, `0001_fix_upi_vpa_check_regex.sql`, and `0002_add_payments.sql` applied cleanly.
+- **Verification Status:** `pnpm typecheck`, `pnpm lint` (89 files), and all `Slice 003` unit tests (`23` new tests across `upi.test.ts`, `public-session-contracts.test.ts`, and `rate-limit.test.ts`, bringing total suite to `85` tests) pass cleanly.
 
 ### Key Conventions & Environment Notes for New Agents
 - **Feature Branch Discipline:** Never commit feature tasks directly to `main`—develop active slices on a dedicated feature branch (currently `feat/003-public-session-upi-claims`) and merge via PR/merge commit once verified.
@@ -118,3 +118,12 @@
 ### Slice 002 Manual Testing Bug Fix, Merge to `main` & `Slice 003` Branch Setup
 - **00:13 IST** (`2654684`) — **Nested `<form>` Bug Fix:** Replaced the outer `<form>` wrapper in [`src/app/(organizer)/sessions/[sessionId]/page.tsx`](../src/app/(organizer)/sessions/[sessionId]/page.tsx) with a `<div>` and wired `Save Draft` via `onClick={handleSave}`, fixing the nested `<form>` DOM error when **Quick-Add Player** (`<PlayerForm>`) opens inside `<AttendeePicker>`.
 - **00:14 IST** (`370415a`) — **Merged `Slice 002` to `main`:** Pushed `feat/002-weighted-split-engine`, merged into `main` (`--no-ff`), pushed `origin/main`, and created feature branch **`feat/003-public-session-upi-claims`**.
+
+### Slice 003 Planning & Implementation — Public Session, UPI Pay & Claims (Part 1)
+- **00:27 IST** — **Sliced `FEAT-03` into `Slice 003`** ([`docs/tasks/003-public-session-upi-claims.md`](./tasks/003-public-session-upi-claims.md), 13 atomic 1–3 file microtasks):
+  - Locked decisions: reject claims on `SETTLED` shares (`422`), allow `1..1_000_000` paise (partial + overpayment for future FIFO/credit), replace-merge duplicate `PENDING` claims on the same share (exact `idempotencyKey` returns idempotently), responsive bottom-sheet/dialog with `localStorage` device memory and desktop-expanded / mobile-toggleable QR + Copy VPA panel, dual-segment recovery bar (green confirmed + amber pending), and in-app 10 req/min/IP sliding-window rate limiter (`429` + `Retry-After`).
+- **13:58 IST** (`82ebbbe`) — **`TASK-01` Completed:** Added `payments` Drizzle schema ([`src/server/db/schema/payment.ts`](../src/server/db/schema/payment.ts), re-exported in [`index.ts`](../src/server/db/schema/index.ts)) with `payment_mode`, `payment_source`, and `payment_verification_status` enums, self-referencing `reverses_payment_id` CHECK, positive-amount CHECK, queue/payer indexes, and partial unique indexes (`payments_pending_claim_share_uidx` & `payments_idempotency_key_uidx`).
+- **14:07 IST** (`2ba9a42`) — **`TASK-02` Completed:** Generated and applied [`drizzle/0002_add_payments.sql`](../drizzle/0002_add_payments.sql) (+ Drizzle meta journal & `0002_snapshot.json`) against local Docker Postgres 16.
+- **14:16 IST** (`fb941f8`) — **`TASK-03` Completed:** Implemented pure framework-free RFC-3986 `upi://pay` deep-link builder ([`src/domain/upi.ts`](../src/domain/upi.ts)), added dual-segment `calculateRecoverySummary()` to [`src/domain/share-status.ts`](../src/domain/share-status.ts), and added 12 unit tests ([`tests/unit/upi.test.ts`](../tests/unit/upi.test.ts)).
+- **14:20 IST** (`f4b59c7`) — **`TASK-04` Completed:** Created Zod v4 public session & claim contracts ([`src/contracts/public-session.ts`](../src/contracts/public-session.ts)) with PII redaction guarantees and 6 unit tests ([`tests/unit/public-session-contracts.test.ts`](../tests/unit/public-session-contracts.test.ts)).
+- **14:23 IST** (`8310fd8`) — **`TASK-05` Completed:** Implemented in-memory `SlidingWindowRateLimiter` + `extractClientIp()` (`10 req / 60s / IP` in [`src/server/rate-limit.ts`](../src/server/rate-limit.ts)) with 5 deterministic unit tests ([`tests/unit/rate-limit.test.ts`](../tests/unit/rate-limit.test.ts)). Paused before `TASK-06` (`PublicSessionService`).
