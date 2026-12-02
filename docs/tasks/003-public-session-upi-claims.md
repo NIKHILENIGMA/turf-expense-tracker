@@ -200,7 +200,7 @@ All handlers validate inputs with Zod v4 and return `{ data }` on success or `{ 
 | `TASK-07` | API Routes | Public Session `GET` & Claims `POST` Route Handlers | `COMPLETED` |
 | `TASK-08` | Client Hooks | Public Session Query (15s Polling), Claim Mutation & Device Memory | `COMPLETED` |
 | `TASK-09` | UI Components | Install `qrcode` & Build `<UpiQrPanel>` (Deep Link, QR & Copy VPA) | `COMPLETED` |
-| `TASK-10` | UI Components | `<PublicSessionHeader>` (Dual Recovery Bar & Breakdown) & `<PublicAttendeeList>` | `TO_DO` |
+| `TASK-10` | UI Components | `<PublicSessionHeader>` (Dual Recovery Bar & Breakdown) & `<PublicAttendeeList>` | `COMPLETED` |
 | `TASK-11` | UI Components | Responsive `<PayClaimSheet>` & `<PublicSessionView>` Interactive Shell | `TO_DO` |
 | `TASK-12` | Route & SSR | `/s/[slug]` SSR Page with OpenGraph Metadata, Skeleton & `not-found.tsx` | `TO_DO` |
 | `TASK-13` | Verification & Smoke | End-to-End `FEAT-03` Smoke Test Suite & Full Build Verification | `TO_DO` |
@@ -294,7 +294,7 @@ All handlers validate inputs with Zod v4 and return `{ data }` on success or `{ 
   - Build `<PublicSessionHeader>` displaying group name, session title, date/start time/duration (`en-IN` formatting), status badge (`PUBLISHED` / `SETTLED`), a **dual-segment recovery progress bar** (green confirmed recovery + amber pending claims segment, exact ₹ recovered / pending / remaining counts, and `"100% Recovered"` state), and an expandable **Expense Breakdown** card listing every `expense_items` row (`category`, `label`, `unitCost × qty`, `lineTotal`) summing to `totalPaise`.
   - Build `<PublicAttendeeList>` rendering an optional search input (when attendees > 6) and mobile-friendly tappable attendee cards showing player name, `"You"` badge (when matching remembered share), tier badge (`FULL`/`STUDENT`/`CUSTOM`), `Organizer` / `Guest` pill, status pill (`UNPAID`, `PARTIAL`, `PENDING_VERIFICATION` with claimed amount, `SETTLED`), and net due amount with a clear **"Pay"** / **"Update claim"** / **"Settled"** action affordance.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-11` [UI Components]: Responsive `<PayClaimSheet>` & `<PublicSessionView>` Interactive Shell
 - **Target Files (2):**
