@@ -2,10 +2,10 @@
 
 - **Feature ID:** `FEAT-03`
 - **Phase / Priority:** `Phase 1: MVP Core / P0`
-- **Status:** `In Progress` *(`implement` sets `In Progress` when TASK-01 starts and `Completed` when all microtasks are `COMPLETED`)*
+- **Status:** `Completed` *(`implement` sets `In Progress` when TASK-01 starts and `Completed` when all microtasks are `COMPLETED`)*
 - **Derived From:** [`docs/PRD.md`](../PRD.md), [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md)
 - **Started:** `2026-12-02`
-- **Completed:** `—`
+- **Completed:** `2026-12-02`
 
 ---
 
@@ -203,7 +203,7 @@ All handlers validate inputs with Zod v4 and return `{ data }` on success or `{ 
 | `TASK-10` | UI Components | `<PublicSessionHeader>` (Dual Recovery Bar & Breakdown) & `<PublicAttendeeList>` | `COMPLETED` |
 | `TASK-11` | UI Components | Responsive `<PayClaimSheet>` & `<PublicSessionView>` Interactive Shell | `COMPLETED` |
 | `TASK-12` | Route & SSR | `/s/[slug]` SSR Page with OpenGraph Metadata, Skeleton & `not-found.tsx` | `COMPLETED` |
-| `TASK-13` | Verification & Smoke | End-to-End `FEAT-03` Smoke Test Suite & Full Build Verification | `TO_DO` |
+| `TASK-13` | Verification & Smoke | End-to-End `FEAT-03` Smoke Test Suite & Full Build Verification | `COMPLETED` |
 
 ---
 
@@ -323,16 +323,22 @@ All handlers validate inputs with Zod v4 and return `{ data }` on success or `{ 
   1. `tests/unit/public-session-smoke.test.ts`
 - **Description:** Write an end-to-end `FEAT-03` smoke test suite verifying the full vertical flow across domain helpers, Zod contracts, `PublicSessionService`, and `SlidingWindowRateLimiter`: (1) published session payload redacts PII (`phone`/`email`) and builds valid `upi://pay` URIs matching each share's `netDuePaise`; (2) first claim transitions share to `PENDING_VERIFICATION` (`created: true`, `merged: false`); (3) exact `idempotencyKey` retry returns the existing claim idempotently; (4) second claim with a new key merges/replaces amount, mode, and note (`merged: true`); (5) claim on a `SETTLED` or organizer self-share fails with `422`; (6) draft/unknown slug fails with `404`; (7) 11th request within 60 s from the same IP is rejected by the rate limiter (`429`). Run full workspace verification (`typecheck`, `lint`, `test`, `build`).
 - **Verification Command:** `pnpm typecheck && pnpm lint && pnpm test && pnpm build`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ---
 
 ## 6. Where We Ended & Continuity Notes
 *(To be filled out by the implementation agent once all microtasks are complete)*
 
-- **Final Status:** `—`
+- **Final Status:** `Completed` (`2026-12-02` — all `13/13` microtasks verified with `typecheck`, `lint`, `96/96` unit tests, and `next build`)
 - **Files Modified / Created:**
-  - `—`
+  - Data Layer: `src/server/db/schema/payment.ts`, `src/server/db/schema/index.ts`, `drizzle/0002_add_payments.sql`, `drizzle/meta/_journal.json`, `drizzle/meta/0002_snapshot.json`
+  - Pure Domain & Contracts: `src/domain/upi.ts`, `src/domain/share-status.ts`, `src/contracts/public-session.ts`
+  - Server Infra & Services: `src/server/rate-limit.ts`, `src/server/services/public-session.service.ts`
+  - API Routes: `src/app/api/v1/public/sessions/[slug]/route.ts`, `src/app/api/v1/public/sessions/[slug]/claims/route.ts`
+  - Client Hooks & UI: `src/lib/queries/public-session.ts`, `src/components/public/upi-qr-panel.tsx`, `src/components/public/public-session-header.tsx`, `src/components/public/public-attendee-list.tsx`, `src/components/public/pay-claim-sheet.tsx`, `src/components/public/public-session-view.tsx`, `src/components/public/public-session-skeleton.tsx`
+  - SSR Route: `src/app/s/[slug]/page.tsx`, `src/app/s/[slug]/not-found.tsx`
+  - Tests: `tests/unit/upi.test.ts`, `tests/unit/public-session-contracts.test.ts`, `tests/unit/rate-limit.test.ts`, `tests/unit/public-session.service.test.ts`, `tests/unit/public-session-smoke.test.ts`
 - **Known Limitations / Deferred to Future Slices:**
   - Approving, editing, rejecting, reversing claims, and direct cash/UPI recording belong to Slice `004` (`FEAT-04`).
   - FIFO auto-settlement across sessions and player credit wallet application belong to Slice `005` (`FEAT-05`).
