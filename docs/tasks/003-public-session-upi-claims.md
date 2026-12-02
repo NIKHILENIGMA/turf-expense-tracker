@@ -196,7 +196,7 @@ All handlers validate inputs with Zod v4 and return `{ data }` on success or `{ 
 | `TASK-03` | Pure Domain | UPI Deep-Link Builder (`upi.ts`), Recovery Summary & Unit Tests | `COMPLETED` |
 | `TASK-04` | Contracts | Public Session & Claim Zod v4 Contracts & Unit Tests | `COMPLETED` |
 | `TASK-05` | Server Infra | Sliding-Window IP Rate Limiter & Unit Tests | `COMPLETED` |
-| `TASK-06` | Domain Service | Class-Based `PublicSessionService` & Service Unit Tests | `TO_DO` |
+| `TASK-06` | Domain Service | Class-Based `PublicSessionService` & Service Unit Tests | `COMPLETED` |
 | `TASK-07` | API Routes | Public Session `GET` & Claims `POST` Route Handlers | `TO_DO` |
 | `TASK-08` | Client Hooks | Public Session Query (15s Polling), Claim Mutation & Device Memory | `TO_DO` |
 | `TASK-09` | UI Components | Install `qrcode` & Build `<UpiQrPanel>` (Deep Link, QR & Copy VPA) | `TO_DO` |
@@ -258,7 +258,7 @@ All handlers validate inputs with Zod v4 and return `{ data }` on success or `{ 
   - `submitPublicClaim(slug, input)`: runs inside `this.db.transaction()`: validates published/settled session (`404`), handles exact `idempotencyKey` replay (`200` idempotent return if same `shareId`, `409 CONFLICT` if different share), locks target `session_shares` row `FOR UPDATE` (`404` if not in session), rejects already-settled/organizer shares (`422 UNPROCESSABLE_ENTITY`), merges duplicate `PENDING` claim by updating `amountPaise`/`mode`/`note`/`claimedAt`/`receivedAt`/`idempotencyKey` (`merged: true`) OR inserts a new `CLAIM` `PENDING` row (`merged: false`, `created: true`), updates `session_shares.status = 'PENDING_VERIFICATION'`, and returns `{ result, created }`.
   - Add unit tests in `tests/unit/public-session.service.test.ts` covering redaction, status/recovery assembly, settled rejection, duplicate merge, and idempotency-key conflict paths.
 - **Verification Command:** `pnpm test tests/unit/public-session.service.test.ts && pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-07` [API Routes]: Public Session `GET` & Claims `POST` Route Handlers
 - **Target Files (2):**
