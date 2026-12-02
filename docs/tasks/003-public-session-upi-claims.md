@@ -192,7 +192,7 @@ All handlers validate inputs with Zod v4 and return `{ data }` on success or `{ 
 | Task | Layer | Title | Status |
 |---|---|---|---|
 | `TASK-01` | Data Layer | `payments` Drizzle Schema & Enums | `COMPLETED` |
-| `TASK-02` | Data Layer | Generate & Apply `payments` SQL Migration | `TO_DO` |
+| `TASK-02` | Data Layer | Generate & Apply `payments` SQL Migration | `COMPLETED` |
 | `TASK-03` | Pure Domain | UPI Deep-Link Builder (`upi.ts`), Recovery Summary & Unit Tests | `TO_DO` |
 | `TASK-04` | Contracts | Public Session & Claim Zod v4 Contracts & Unit Tests | `TO_DO` |
 | `TASK-05` | Server Infra | Sliding-Window IP Rate Limiter & Unit Tests | `TO_DO` |
@@ -222,7 +222,7 @@ All handlers validate inputs with Zod v4 and return `{ data }` on success or `{ 
   3. `drizzle/meta/0002_snapshot.json`
 - **Description:** Run `pnpm db:generate --name add_payments` to generate the Drizzle SQL migration for the `payments` table, enums, partial unique indexes, and check constraints, inspect the generated SQL to confirm all partial unique indexes and check constraints are accurate, and apply it cleanly to local Docker Postgres (`pnpm db:migrate`).
 - **Verification Command:** `pnpm db:migrate && pnpm typecheck`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-03` [Pure Domain]: UPI Deep-Link Builder (`upi.ts`), Recovery Summary & Unit Tests
 - **Target Files (3):**

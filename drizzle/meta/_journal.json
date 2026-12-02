@@ -15,6 +15,13 @@
       "when": 1796126086815,
       "tag": "0001_fix_upi_vpa_check_regex",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796200130229,
+      "tag": "0002_add_payments",
+      "breakpoints": true
     }
   ]
 }
