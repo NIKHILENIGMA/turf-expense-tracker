@@ -198,7 +198,7 @@ All handlers validate inputs with Zod v4 and return `{ data }` on success or `{ 
 | `TASK-05` | Server Infra | Sliding-Window IP Rate Limiter & Unit Tests | `COMPLETED` |
 | `TASK-06` | Domain Service | Class-Based `PublicSessionService` & Service Unit Tests | `COMPLETED` |
 | `TASK-07` | API Routes | Public Session `GET` & Claims `POST` Route Handlers | `COMPLETED` |
-| `TASK-08` | Client Hooks | Public Session Query (15s Polling), Claim Mutation & Device Memory | `TO_DO` |
+| `TASK-08` | Client Hooks | Public Session Query (15s Polling), Claim Mutation & Device Memory | `COMPLETED` |
 | `TASK-09` | UI Components | Install `qrcode` & Build `<UpiQrPanel>` (Deep Link, QR & Copy VPA) | `TO_DO` |
 | `TASK-10` | UI Components | `<PublicSessionHeader>` (Dual Recovery Bar & Breakdown) & `<PublicAttendeeList>` | `TO_DO` |
 | `TASK-11` | UI Components | Responsive `<PayClaimSheet>` & `<PublicSessionView>` Interactive Shell | `TO_DO` |
@@ -275,7 +275,7 @@ All handlers validate inputs with Zod v4 and return `{ data }` on success or `{ 
   1. `src/lib/queries/public-session.ts`
 - **Description:** Implement TanStack Query hooks and SSR-safe `localStorage` helpers in `src/lib/queries/public-session.ts`: `publicSessionQueryKeys.detail(slug)`, `usePublicSessionQuery(slug, initialData)` fetching `GET /api/v1/public/sessions/${slug}` validated with `PublicSessionDtoSchema` (`refetchInterval: 15_000`, `refetchIntervalInBackground: false`, `refetchOnWindowFocus: true`), `useSubmitPublicClaimMutation(slug)` posting to `POST /api/v1/public/sessions/${slug}/claims` validated with `PublicClaimResultDtoSchema` and invalidating `publicSessionQueryKeys.detail(slug)` on success, plus `getRememberedShareId(slug)` / `setRememberedShareId(slug, shareId)` with `try/catch` safety.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-09` [UI Components]: Install `qrcode` & Build `<UpiQrPanel>` (Deep Link, QR & Copy VPA)
 - **Target Files (3):**
