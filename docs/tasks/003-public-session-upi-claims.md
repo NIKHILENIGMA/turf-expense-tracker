@@ -202,7 +202,7 @@ All handlers validate inputs with Zod v4 and return `{ data }` on success or `{ 
 | `TASK-09` | UI Components | Install `qrcode` & Build `<UpiQrPanel>` (Deep Link, QR & Copy VPA) | `COMPLETED` |
 | `TASK-10` | UI Components | `<PublicSessionHeader>` (Dual Recovery Bar & Breakdown) & `<PublicAttendeeList>` | `COMPLETED` |
 | `TASK-11` | UI Components | Responsive `<PayClaimSheet>` & `<PublicSessionView>` Interactive Shell | `COMPLETED` |
-| `TASK-12` | Route & SSR | `/s/[slug]` SSR Page with OpenGraph Metadata, Skeleton & `not-found.tsx` | `TO_DO` |
+| `TASK-12` | Route & SSR | `/s/[slug]` SSR Page with OpenGraph Metadata, Skeleton & `not-found.tsx` | `COMPLETED` |
 | `TASK-13` | Verification & Smoke | End-to-End `FEAT-03` Smoke Test Suite & Full Build Verification | `TO_DO` |
 
 ---
@@ -316,7 +316,7 @@ All handlers validate inputs with Zod v4 and return `{ data }` on success or `{ 
   - Build `src/app/s/[slug]/not-found.tsx` with a clear mobile-first empty/404 state ("Session link not found or not published yet").
   - Build `src/app/s/[slug]/page.tsx` as a Next.js 16 Server Component compatible with `cacheComponents: true`: wraps the async slug resolution + `publicSessionService.getPublicSessionBySlug(slug)` data loader inside `<Suspense fallback={<PublicSessionSkeleton />}>`, calls `notFound()` when a slug is invalid/missing/draft, renders `<PublicSessionView initialData={session} />`, and exports `generateMetadata()` returning clean WhatsApp/OpenGraph tags (`title`, `description`, `openGraph`) without exposing private phone numbers or organizer email.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-13` [Verification & Smoke]: End-to-End `FEAT-03` Smoke Test Suite & Full Build Verification
 - **Target Files (1):**
