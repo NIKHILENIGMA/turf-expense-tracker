@@ -68,3 +68,105 @@ export function computeNetDuePaise(input: {
 
   return Math.max(0, share - credit - paid);
 }
+
+export type RecoveryShareInput = {
+  sharePaise: Paise;
+  creditAppliedPaise: Paise;
+  paidPaise: Paise;
+  isOrganizer: boolean;
+  pendingClaimPaise?: Paise;
+};
+
+export type RecoverySummary = {
+  totalPaise: Paise;
+  confirmedPaise: Paise;
+  pendingPaise: Paise;
+  remainingPaise: Paise;
+  confirmedPercent: number;
+  pendingPercent: number;
+  settledCount: number;
+  pendingCount: number;
+  unpaidCount: number;
+  totalAttendeeCount: number;
+};
+
+/**
+ * Computes dual-segment session recovery metrics in integer paise:
+ * - `confirmedPaise`: organizer self-share + approved payments + applied credits (capped per share).
+ * - `pendingPaise`: unapproved player claims, capped per share at that share's remaining `netDuePaise`.
+ * - `confirmedPercent + pendingPercent <= 100` is guaranteed for all inputs.
+ */
+export function calculateRecoverySummary(
+  shares: readonly RecoveryShareInput[],
+  totalPaise: Paise,
+): RecoverySummary {
+  const total = assertPaise(totalPaise, 'totalPaise');
+  if (total < 0) {
+    throw new RangeError(`totalPaise must be >= 0, received: ${total}`);
+  }
+
+  let rawConfirmed = 0;
+  let rawPending = 0;
+  let settledCount = 0;
+  let pendingCount = 0;
+  let unpaidCount = 0;
+
+  for (const share of shares) {
+    const shareAmount = assertPaise(share.sharePaise, 'sharePaise');
+    const credit = assertPaise(share.creditAppliedPaise, 'creditAppliedPaise');
+    const paid = assertPaise(share.paidPaise, 'paidPaise');
+    const pendingClaim = assertPaise(share.pendingClaimPaise ?? 0, 'pendingClaimPaise');
+
+    if (pendingClaim < 0) {
+      throw new RangeError(`pendingClaimPaise must be >= 0, received: ${pendingClaim}`);
+    }
+
+    const confirmedForShare = share.isOrganizer
+      ? shareAmount
+      : Math.min(shareAmount, paid + credit);
+    rawConfirmed += confirmedForShare;
+
+    const netDue = computeNetDuePaise(share);
+    if (netDue > 0 && pendingClaim > 0) {
+      rawPending += Math.min(netDue, pendingClaim);
+    }
+
+    const status = deriveShareStatus({
+      sharePaise: shareAmount,
+      creditAppliedPaise: credit,
+      paidPaise: paid,
+      isOrganizer: share.isOrganizer,
+      hasPendingClaim: pendingClaim > 0,
+    });
+
+    if (status === 'SETTLED') {
+      settledCount += 1;
+    } else if (status === 'PENDING_VERIFICATION') {
+      pendingCount += 1;
+    } else {
+      unpaidCount += 1;
+    }
+  }
+
+  const confirmedPaise = Math.min(total, rawConfirmed);
+  const remainingPaise = Math.max(0, total - confirmedPaise);
+  const pendingPaise = Math.min(remainingPaise, rawPending);
+
+  const confirmedPercent =
+    total === 0 ? 0 : Math.min(100, Math.round((confirmedPaise * 100) / total));
+  const pendingPercent =
+    total === 0 ? 0 : Math.min(100 - confirmedPercent, Math.round((pendingPaise * 100) / total));
+
+  return {
+    totalPaise: total,
+    confirmedPaise,
+    pendingPaise,
+    remainingPaise,
+    confirmedPercent,
+    pendingPercent,
+    settledCount,
+    pendingCount,
+    unpaidCount,
+    totalAttendeeCount: shares.length,
+  };
+}

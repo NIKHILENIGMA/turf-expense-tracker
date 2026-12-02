@@ -193,7 +193,7 @@ All handlers validate inputs with Zod v4 and return `{ data }` on success or `{ 
 |---|---|---|---|
 | `TASK-01` | Data Layer | `payments` Drizzle Schema & Enums | `COMPLETED` |
 | `TASK-02` | Data Layer | Generate & Apply `payments` SQL Migration | `COMPLETED` |
-| `TASK-03` | Pure Domain | UPI Deep-Link Builder (`upi.ts`), Recovery Summary & Unit Tests | `TO_DO` |
+| `TASK-03` | Pure Domain | UPI Deep-Link Builder (`upi.ts`), Recovery Summary & Unit Tests | `COMPLETED` |
 | `TASK-04` | Contracts | Public Session & Claim Zod v4 Contracts & Unit Tests | `TO_DO` |
 | `TASK-05` | Server Infra | Sliding-Window IP Rate Limiter & Unit Tests | `TO_DO` |
 | `TASK-06` | Domain Service | Class-Based `PublicSessionService` & Service Unit Tests | `TO_DO` |
@@ -231,7 +231,7 @@ All handlers validate inputs with Zod v4 and return `{ data }` on success or `{ 
   3. `tests/unit/upi.test.ts`
 - **Description:** Implement framework-free `buildUpiPayUri()` and `formatUpiNoteDate()` in `src/domain/upi.ts`: validates integer `amountPaise > 0` and non-empty `vpa`, formats `am` to exact 2-decimal rupees, constructs `tn` as `Turf <dd-MMM> - <playerName>` (whitespace-collapsed and truncated to `≤ 50` chars), and encodes query params with RFC-3986 `%20` spaces (`encodeURIComponent`, never `+`). Add `calculateRecoverySummary()` in `src/domain/share-status.ts` computing integer-paise `confirmedPaise`, `pendingPaise` (capped per share at `netDuePaise`), `remainingPaise`, `confirmedPercent`, `pendingPercent` (`confirmedPercent + pendingPercent <= 100`), and settled/pending/unpaid attendee counts. Write comprehensive unit tests in `tests/unit/upi.test.ts` covering canonical UPI URIs, special characters, `50`-char `tn` truncation, invalid input guards, and recovery-summary edge cases (overpayment claim capping, organizer self-share, 100% settled).
 - **Verification Command:** `pnpm test tests/unit/upi.test.ts tests/unit/share-status.test.ts && pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-04` [Contracts]: Public Session & Claim Zod v4 Contracts & Unit Tests
 - **Target Files (2):**
