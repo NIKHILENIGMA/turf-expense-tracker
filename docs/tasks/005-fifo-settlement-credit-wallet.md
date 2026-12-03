@@ -231,7 +231,7 @@ Adds the append-only `credit_transactions` table (and `credit_transaction_reason
 | `TASK-06` | Domain Service | Auto-Apply Credit Wallet in `SessionSplitService` (`previewSplit` & `publishSession`) + Tests | `COMPLETED` |
 | `TASK-07` | Domain Service | Cross-Session Hybrid FIFO, Credit Surplus, `reversePayment` & `getPlayerLedger` in `PaymentLedgerService` | `COMPLETED` |
 | `TASK-08` | API Routes | `POST /api/v1/payments/:paymentId/reverse` & `GET /api/v1/players/:playerId/ledger` Routes | `COMPLETED` |
-| `TASK-09` | Client Hooks | Player Ledger Query, Reversal Mutation & Roster Credit Cache Invalidation | `TO_DO` |
+| `TASK-09` | Client Hooks | Player Ledger Query, Reversal Mutation & Roster Credit Cache Invalidation | `COMPLETED` |
 | `TASK-10` | UI Components | Projected Credit Deduction in `<SplitPreviewCard>` & `<ReversePaymentDialog>` | `TO_DO` |
 | `TASK-11` | UI & Route | `<PlayerLedgerView>` & `/players/[playerId]` Organizer Page | `TO_DO` |
 | `TASK-12` | UI Navigation | Link `<PlayerRoster>` & `<PublishedSessionBanner>` to `/players/[playerId]` | `TO_DO` |
@@ -325,7 +325,7 @@ Adds the append-only `credit_transactions` table (and `credit_transaction_reason
   2. `src/lib/queries/sessions.ts`
 - **Description:** Add `paymentQueryKeys.playerLedger(playerId)`, `usePlayerLedgerQuery(playerId)` (`PlayerLedgerDtoSchema`), and `useReversePaymentMutation()` (`ReversePaymentResultDtoSchema`) in `src/lib/queries/payments.ts`. Update `useApprovePaymentMutation`, `useRecordPaymentMutation`, `useReversePaymentMutation` (`payments.ts`), and `usePublishSessionMutation` (`sessions.ts`) to also invalidate `playerQueryKeys.all` so `creditBalancePaise` badges in `<PlayerRoster>` stay synchronized after surpluses, reversals, and session publishes.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-10` [UI Components]: Projected Credit Deduction in `<SplitPreviewCard>` & `<ReversePaymentDialog>`
 - **Target Files (2):**

@@ -17,6 +17,7 @@ import {
   SplitPreviewDtoSchema,
 } from '@/contracts/split';
 import { type ApiClientError, apiFetch } from '@/lib/api-client';
+import { playerQueryKeys } from '@/lib/queries/players';
 
 export type CreateSessionMutationInput = z.input<typeof CreateSessionInputSchema>;
 export type UpdateSessionMutationInput = z.input<typeof UpdateSessionInputSchema>;
@@ -144,6 +145,7 @@ export function usePublishSessionMutation(sessionId: string) {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: sessionQueryKeys.detail(sessionId) }),
         queryClient.invalidateQueries({ queryKey: sessionQueryKeys.byGroup(published.groupId) }),
+        queryClient.invalidateQueries({ queryKey: playerQueryKeys.all }),
       ]);
     },
   });
