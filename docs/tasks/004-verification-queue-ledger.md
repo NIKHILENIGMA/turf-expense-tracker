@@ -2,10 +2,10 @@
 
 - **Feature ID:** `FEAT-04`
 - **Phase / Priority:** `Phase 1: MVP Core / P0`
-- **Status:** `In Progress` *(`implement` sets `In Progress` when TASK-01 starts and `Completed` when all microtasks are `COMPLETED`)*
+- **Status:** `Completed` *(`implement` sets `In Progress` when TASK-01 starts and `Completed` when all microtasks are `COMPLETED`)*
 - **Derived From:** [`docs/PRD.md`](../PRD.md), [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md)
 - **Started:** `2026-12-03`
-- **Completed:** `—`
+- **Completed:** `2026-12-03`
 
 ---
 
@@ -258,7 +258,7 @@ All endpoints require organizer authentication (`requireOrganizer()`), validate 
 | `TASK-10` | UI Components | `<RecordPaymentDialog>` & `<ClaimReviewActions>` Organizer Controls | `COMPLETED` |
 | `TASK-11` | UI & Route | `<VerificationQueueList>`, `/groups/[groupId]/queue` Page & Group Badge Link | `COMPLETED` |
 | `TASK-12` | UI Components | Inline Claim Verification & Record Payment Actions in `<PublishedSessionBanner>` | `COMPLETED` |
-| `TASK-13` | Verification & Smoke | End-to-End `FEAT-04` Smoke Test Suite & Full Build Verification | `TO_DO` |
+| `TASK-13` | Verification & Smoke | End-to-End `FEAT-04` Smoke Test Suite & Full Build Verification | `COMPLETED` |
 
 ---
 
@@ -376,16 +376,22 @@ All endpoints require organizer authentication (`requireOrganizer()`), validate 
   1. `tests/unit/payment-ledger-smoke.test.ts`
 - **Description:** Write an end-to-end `FEAT-04` smoke test suite exercising the full lifecycle across `PublicSessionService`, `PaymentLedgerService`, `allocatePayment()`, and Zod v4 contracts: (1) anonymous player submits an `"I've Paid"` claim on a published session and it surfaces in `getGroupQueue()` with accurate `expectedNetDuePaise` vs `claimedAmountPaise`; (2) organizer approves with an edited partial amount → share moves to `PARTIAL`, `SHARE` allocation is recorded, and retrying `approvePayment` is idempotent; (3) player submits a second claim for remaining due + overpayment and organizer approves → share moves to `SETTLED` and excess is recorded as a `CREDIT` allocation (`Σ allocations === amountPaise`); (4) another player's claim is rejected with a reason → share reverts cleanly to `UNPAID`; (5) organizer records a direct `CASH` payment with custom `receivedAt` on that final share → share settles and parent session automatically transitions to `SETTLED`. Run full workspace verification (`typecheck`, `lint`, `test`, `build`).
 - **Verification Command:** `pnpm typecheck && pnpm lint && pnpm test && pnpm build`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ---
 
 ## 6. Where We Ended & Continuity Notes
 *(To be filled out by the implementation agent once all microtasks are complete)*
 
-- **Final Status:** `—`
+- **Final Status:** `Completed` (`2026-12-03` — all `13/13` microtasks verified with `typecheck`, `lint`, `117/117` unit tests, and `next build`)
 - **Files Modified / Created:**
-  - `—`
+  - Data Layer: `src/server/db/schema/payment-allocation.ts`, `src/server/db/schema/index.ts`, `drizzle/0003_add_payment_allocations.sql`, `drizzle/meta/_journal.json`, `drizzle/meta/0003_snapshot.json`
+  - Pure Domain & Contracts: `src/domain/allocation.ts`, `src/contracts/payments.ts`, `src/contracts/sessions.ts`
+  - Domain Services: `src/server/services/sessions.service.ts`, `src/server/services/payment-ledger.service.ts`
+  - API Routes: `src/app/api/v1/groups/[groupId]/queue/route.ts`, `src/app/api/v1/players/[playerId]/payments/route.ts`, `src/app/api/v1/payments/[paymentId]/approve/route.ts`, `src/app/api/v1/payments/[paymentId]/reject/route.ts`
+  - Client Hooks & UI: `src/lib/queries/payments.ts`, `src/components/organizer/record-payment-dialog.tsx`, `src/components/organizer/claim-review-actions.tsx`, `src/components/organizer/verification-queue-list.tsx`, `src/components/organizer/published-session-banner.tsx`
+  - Organizer Routes: `src/app/(organizer)/groups/[groupId]/queue/page.tsx`, `src/app/(organizer)/groups/[groupId]/page.tsx`
+  - Tests: `tests/unit/allocation.test.ts`, `tests/unit/payments-contracts.test.ts`, `tests/unit/sessions-contracts.test.ts`, `tests/unit/payment-ledger.service.test.ts`, `tests/unit/payment-ledger-smoke.test.ts`
 - **Known Limitations / Deferred to Future Slices:**
   - Compensating payment reversals (`POST /api/v1/payments/:paymentId/reverse`), `credit_transactions` ledger table, cross-session multi-share FIFO auto-settlement, automatic credit wallet application on session publish, and per-player ledger breakdown (`GET /api/v1/players/:playerId/ledger`) belong to **Slice `005` (`FEAT-05`)**.
 - **Recommended Next Slice:** `005-fifo-settlement-credit-wallet.md` (`FEAT-05`)
