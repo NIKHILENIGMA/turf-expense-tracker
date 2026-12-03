@@ -252,7 +252,7 @@ All endpoints require organizer authentication (`requireOrganizer()`), validate 
 | `TASK-04` | Contracts | Verification Queue & Payment Ledger Zod v4 Contracts & Unit Tests | `COMPLETED` |
 | `TASK-05` | Session Enrichment | Enrich Organizer `SessionDetailDto` with `pendingClaim` Metadata | `COMPLETED` |
 | `TASK-06` | Domain Service | Class-Based `PaymentLedgerService` & Service Unit Tests | `COMPLETED` |
-| `TASK-07` | API Routes | Group Queue `GET` & Direct Player Payment `POST` Route Handlers | `TO_DO` |
+| `TASK-07` | API Routes | Group Queue `GET` & Direct Player Payment `POST` Route Handlers | `COMPLETED` |
 | `TASK-08` | API Routes | Payment `approve` & `reject` `POST` Route Handlers | `TO_DO` |
 | `TASK-09` | Client Hooks | Verification Queue Query (30s Polling) & Payment Action Mutations | `TO_DO` |
 | `TASK-10` | UI Components | `<RecordPaymentDialog>` & `<ClaimReviewActions>` Organizer Controls | `TO_DO` |
@@ -325,7 +325,7 @@ All endpoints require organizer authentication (`requireOrganizer()`), validate 
   - `GET /api/v1/groups/:groupId/queue`: `requireOrganizer()`, validates `:groupId` (`z.uuid()`), calls `paymentLedgerService.getGroupQueue(organizer.user.id, groupId)`, and returns `okJson(data)` with `Cache-Control: no-store`.
   - `POST /api/v1/players/:playerId/payments`: `requireOrganizer()`, validates `:playerId` (`z.uuid()`) and body via `parseJsonBody(request, RecordDirectPaymentInputSchema)`, calls `paymentLedgerService.recordDirectPayment(organizer.user.id, playerId, input)`, and returns `okJson(result, result.created ? CREATED.statusCode : SUCCESS.statusCode)`.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-08` [API Routes]: Payment `approve` & `reject` `POST` Route Handlers
 - **Target Files (2):**
