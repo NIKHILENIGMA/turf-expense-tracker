@@ -249,7 +249,7 @@ All endpoints require organizer authentication (`requireOrganizer()`), validate 
 | `TASK-01` | Data Layer | `payment_allocations` Drizzle Schema & Enums | `COMPLETED` |
 | `TASK-02` | Data Layer | Generate & Apply `payment_allocations` SQL Migration | `COMPLETED` |
 | `TASK-03` | Pure Domain | Target-Share Payment Allocator (`allocation.ts`) & Unit/Property Tests | `COMPLETED` |
-| `TASK-04` | Contracts | Verification Queue & Payment Ledger Zod v4 Contracts & Unit Tests | `TO_DO` |
+| `TASK-04` | Contracts | Verification Queue & Payment Ledger Zod v4 Contracts & Unit Tests | `COMPLETED` |
 | `TASK-05` | Session Enrichment | Enrich Organizer `SessionDetailDto` with `pendingClaim` Metadata | `TO_DO` |
 | `TASK-06` | Domain Service | Class-Based `PaymentLedgerService` & Service Unit Tests | `TO_DO` |
 | `TASK-07` | API Routes | Group Queue `GET` & Direct Player Payment `POST` Route Handlers | `TO_DO` |
@@ -293,7 +293,7 @@ All endpoints require organizer authentication (`requireOrganizer()`), validate 
   2. `tests/unit/payments-contracts.test.ts`
 - **Description:** Create Zod v4 contracts in `src/contracts/payments.ts` using top-level validators (`z.uuid()`, `z.iso.datetime()`, `z.iso.date()`): `PaymentAllocationKindSchema`, `ApprovePaymentInputSchema` (optional `amountPaise` in `1..1_000_000`), `RejectPaymentInputSchema` (optional trimmed `reason` `≤ 140` chars transforming blank strings to `null`), `RecordDirectPaymentInputSchema` (`amountPaise` in `1..1_000_000`, `mode` defaulting to `'CASH'`, optional `receivedAt: z.iso.datetime()`, optional `sessionShareId: z.uuid().nullable()`, optional trimmed `note` `≤ 140` chars, and `idempotencyKey: z.uuid()`), plus response DTO schemas `PaymentAllocationDtoSchema`, `ApprovePaymentResultDtoSchema`, `RejectPaymentResultDtoSchema`, `RecordPaymentResultDtoSchema`, `VerificationQueueItemDtoSchema`, and `VerificationQueueDtoSchema`. Write boundary unit tests in `tests/unit/payments-contracts.test.ts`.
 - **Verification Command:** `pnpm test tests/unit/payments-contracts.test.ts && pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-05` [Session Enrichment]: Enrich Organizer `SessionDetailDto` with `pendingClaim` Metadata
 - **Target Files (3):**
