@@ -224,7 +224,7 @@ Adds the append-only `credit_transactions` table (and `credit_transaction_reason
 | Task | Layer | Title | Status |
 |---|---|---|---|
 | `TASK-01` | Data Layer | `credit_transactions` Drizzle Schema & Enums | `COMPLETED` |
-| `TASK-02` | Data Layer | Generate & Apply `credit_transactions` SQL Migration | `TO_DO` |
+| `TASK-02` | Data Layer | Generate & Apply `credit_transactions` SQL Migration | `COMPLETED` |
 | `TASK-03` | Pure Domain | Hybrid FIFO Ordering, Credit Application & Reversal Planner (`allocation.ts`) + Tests | `TO_DO` |
 | `TASK-04` | Contracts | Player Ledger, Reversal & Credit-Aware Split Preview Zod v4 Contracts | `TO_DO` |
 | `TASK-05` | Contract Tests | Unit Tests for Ledger, Reversal & Split Credit Contracts | `TO_DO` |
@@ -254,7 +254,7 @@ Adds the append-only `credit_transactions` table (and `credit_transaction_reason
   3. `drizzle/meta/0004_snapshot.json`
 - **Description:** Run `pnpm db:generate --name add_credit_transactions`, inspect `drizzle/0004_add_credit_transactions.sql` to verify foreign keys, composite index, and check constraints, and apply cleanly to local Docker Postgres (`pnpm db:migrate`).
 - **Verification Command:** `pnpm db:migrate && pnpm typecheck`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-03` [Pure Domain]: Hybrid FIFO Ordering, Credit Application & Reversal Planner (`allocation.ts`) + Tests
 - **Target Files (2):**
