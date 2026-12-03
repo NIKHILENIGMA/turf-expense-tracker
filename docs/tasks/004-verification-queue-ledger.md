@@ -253,7 +253,7 @@ All endpoints require organizer authentication (`requireOrganizer()`), validate 
 | `TASK-05` | Session Enrichment | Enrich Organizer `SessionDetailDto` with `pendingClaim` Metadata | `COMPLETED` |
 | `TASK-06` | Domain Service | Class-Based `PaymentLedgerService` & Service Unit Tests | `COMPLETED` |
 | `TASK-07` | API Routes | Group Queue `GET` & Direct Player Payment `POST` Route Handlers | `COMPLETED` |
-| `TASK-08` | API Routes | Payment `approve` & `reject` `POST` Route Handlers | `TO_DO` |
+| `TASK-08` | API Routes | Payment `approve` & `reject` `POST` Route Handlers | `COMPLETED` |
 | `TASK-09` | Client Hooks | Verification Queue Query (30s Polling) & Payment Action Mutations | `TO_DO` |
 | `TASK-10` | UI Components | `<RecordPaymentDialog>` & `<ClaimReviewActions>` Organizer Controls | `TO_DO` |
 | `TASK-11` | UI & Route | `<VerificationQueueList>`, `/groups/[groupId]/queue` Page & Group Badge Link | `TO_DO` |
@@ -333,7 +333,7 @@ All endpoints require organizer authentication (`requireOrganizer()`), validate 
   2. `src/app/api/v1/payments/[paymentId]/reject/route.ts`
 - **Description:** Wire thin Next.js 16 Route Handlers (no `dynamic` or `runtime` exports) with `requireOrganizer()`, `:paymentId` (`z.uuid()`) validation, optional JSON body parsing (treating an empty body as `{}`), calling `paymentLedgerService.approvePayment()` and `paymentLedgerService.rejectPayment()`, returning `okJson(result, SUCCESS.statusCode)` and mapping errors via `handleRouteError()`.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-09` [Client Hooks]: Verification Queue Query (30s Polling) & Payment Action Mutations
 - **Target Files (1):**
