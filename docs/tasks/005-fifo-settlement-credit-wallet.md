@@ -227,7 +227,7 @@ Adds the append-only `credit_transactions` table (and `credit_transaction_reason
 | `TASK-02` | Data Layer | Generate & Apply `credit_transactions` SQL Migration | `COMPLETED` |
 | `TASK-03` | Pure Domain | Hybrid FIFO Ordering, Credit Application & Reversal Planner (`allocation.ts`) + Tests | `COMPLETED` |
 | `TASK-04` | Contracts | Player Ledger, Reversal & Credit-Aware Split Preview Zod v4 Contracts | `COMPLETED` |
-| `TASK-05` | Contract Tests | Unit Tests for Ledger, Reversal & Split Credit Contracts | `TO_DO` |
+| `TASK-05` | Contract Tests | Unit Tests for Ledger, Reversal & Split Credit Contracts | `COMPLETED` |
 | `TASK-06` | Domain Service | Auto-Apply Credit Wallet in `SessionSplitService` (`previewSplit` & `publishSession`) + Tests | `TO_DO` |
 | `TASK-07` | Domain Service | Cross-Session Hybrid FIFO, Credit Surplus, `reversePayment` & `getPlayerLedger` in `PaymentLedgerService` | `TO_DO` |
 | `TASK-08` | API Routes | `POST /api/v1/payments/:paymentId/reverse` & `GET /api/v1/players/:playerId/ledger` Routes | `TO_DO` |
@@ -286,7 +286,7 @@ Adds the append-only `credit_transactions` table (and `credit_transaction_reason
   2. `tests/unit/split-contracts.test.ts`
 - **Description:** Write unit tests in `tests/unit/ledger-contracts.test.ts` covering `ReversePaymentInputSchema` boundaries (`reason <= 140`, blank trimming, UUID `idempotencyKey`), `ReversePaymentResultDtoSchema`, and `PlayerLedgerDtoSchema` (including negative `APPLIED`/`REVERSAL` and positive `SURPLUS` `deltaPaise`), and extend `tests/unit/split-contracts.test.ts` to cover `creditAvailablePaise`, `creditAppliedPaise`, and `netDuePaise` on `SplitPreviewShareDtoSchema`.
 - **Verification Command:** `pnpm test tests/unit/ledger-contracts.test.ts tests/unit/split-contracts.test.ts && pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-06` [Domain Service]: Auto-Apply Credit Wallet in `SessionSplitService` (`previewSplit` & `publishSession`) + Tests
 - **Target Files (2):**

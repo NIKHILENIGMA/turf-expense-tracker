@@ -105,6 +105,38 @@ describe('SplitPreviewDtoSchema', () => {
     expect(dto.canPublish).toBe(true);
     expect(dto.shares[0]?.resultingStatus).toBe('SETTLED');
   });
+
+  it('validates creditAvailablePaise, creditAppliedPaise, and netDuePaise on SplitPreviewShareDto', () => {
+    const dto = SplitPreviewDtoSchema.parse({
+      totalPaise: 50_000,
+      customTotalPaise: 0,
+      weightedPoolPaise: 50_000,
+      allocatedTotalPaise: 50_000,
+      unrecoveredPaise: 0,
+      studentWeightBp: 5_000,
+      remainderRecipientTier: 'FULL',
+      canPublish: true,
+      warnings: [],
+      shares: [
+        {
+          playerId: PLAYER_A_ID,
+          playerName: 'Aarav',
+          isOrganizer: false,
+          tier: 'FULL',
+          weightBp: 10_000,
+          customPaise: null,
+          sharePaise: 25_000,
+          creditAvailablePaise: 10_000,
+          creditAppliedPaise: 10_000,
+          netDuePaise: 15_000,
+          resultingStatus: 'PARTIAL',
+        },
+      ],
+    });
+
+    expect(dto.shares[0]?.creditAppliedPaise).toBe(10_000);
+    expect(dto.shares[0]?.netDuePaise).toBe(15_000);
+  });
 });
 
 describe('SessionSplitService helpers', () => {
