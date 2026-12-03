@@ -233,7 +233,7 @@ Adds the append-only `credit_transactions` table (and `credit_transaction_reason
 | `TASK-08` | API Routes | `POST /api/v1/payments/:paymentId/reverse` & `GET /api/v1/players/:playerId/ledger` Routes | `COMPLETED` |
 | `TASK-09` | Client Hooks | Player Ledger Query, Reversal Mutation & Roster Credit Cache Invalidation | `COMPLETED` |
 | `TASK-10` | UI Components | Projected Credit Deduction in `<SplitPreviewCard>` & `<ReversePaymentDialog>` | `COMPLETED` |
-| `TASK-11` | UI & Route | `<PlayerLedgerView>` & `/players/[playerId]` Organizer Page | `TO_DO` |
+| `TASK-11` | UI & Route | `<PlayerLedgerView>` & `/players/[playerId]` Organizer Page | `COMPLETED` |
 | `TASK-12` | UI Navigation | Link `<PlayerRoster>` & `<PublishedSessionBanner>` to `/players/[playerId]` | `TO_DO` |
 | `TASK-13` | Verification & Smoke | End-to-End `FEAT-05` FIFO, Credit Wallet & Reversal Smoke Suite + Build Verification | `TO_DO` |
 
@@ -345,7 +345,7 @@ Adds the append-only `credit_transactions` table (and `credit_transaction_reason
   - Build `<PlayerLedgerView playerId={playerId} />` rendering: shimmer loading skeleton, error Retry state, player header + back-to-group link, 3 summary cards (**Total Outstanding**, **Credit Wallet**, **Open Shares**), primary **Record Lump-Sum Payment** CTA opening `<RecordPaymentDialog>` (`sessionShareId = null` for pure FIFO clearance across oldest dues), **Session Shares** list (linking to `/sessions/[sessionId]`), and **Payment & Credit Wallet History** showing per-allocation tags (`₹X → <Session Title>`, `₹Y → Credit Wallet`), `REVERSED`/`REVERSAL` pills, and a **Reverse** button on eligible `APPROVED` payments opening `<ReversePaymentDialog>`.
   - Build `/players/[playerId]/page.tsx` mounting `<PlayerLedgerView playerId={playerId} />`.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-12` [UI Navigation]: Link `<PlayerRoster>` & `<PublishedSessionBanner>` to `/players/[playerId]`
 - **Target Files (2):**
