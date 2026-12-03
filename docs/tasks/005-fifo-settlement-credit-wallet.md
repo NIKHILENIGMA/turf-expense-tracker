@@ -234,7 +234,7 @@ Adds the append-only `credit_transactions` table (and `credit_transaction_reason
 | `TASK-09` | Client Hooks | Player Ledger Query, Reversal Mutation & Roster Credit Cache Invalidation | `COMPLETED` |
 | `TASK-10` | UI Components | Projected Credit Deduction in `<SplitPreviewCard>` & `<ReversePaymentDialog>` | `COMPLETED` |
 | `TASK-11` | UI & Route | `<PlayerLedgerView>` & `/players/[playerId]` Organizer Page | `COMPLETED` |
-| `TASK-12` | UI Navigation | Link `<PlayerRoster>` & `<PublishedSessionBanner>` to `/players/[playerId]` | `TO_DO` |
+| `TASK-12` | UI Navigation | Link `<PlayerRoster>` & `<PublishedSessionBanner>` to `/players/[playerId]` | `COMPLETED` |
 | `TASK-13` | Verification & Smoke | End-to-End `FEAT-05` FIFO, Credit Wallet & Reversal Smoke Suite + Build Verification | `TO_DO` |
 
 ---
@@ -353,7 +353,7 @@ Adds the append-only `credit_transactions` table (and `credit_transaction_reason
   2. `src/components/organizer/published-session-banner.tsx`
 - **Description:** Add clickable player name / **Ledger** links in `<PlayerRoster>` (`/groups/[groupId]`) and `<PublishedSessionBanner>` (`/sessions/[sessionId]`) navigating to `/players/${playerId}` so organizers can jump directly from a group roster or session share row into any player's full FIFO ledger, credit wallet, and reversal controls.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-13` [Verification & Smoke]: End-to-End `FEAT-05` FIFO, Credit Wallet & Reversal Smoke Suite + Build Verification
 - **Target Files (1):**

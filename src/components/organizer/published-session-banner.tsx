@@ -8,8 +8,10 @@ import {
   Copy,
   Link2,
   MessageSquare,
+  ReceiptText,
   ShieldCheck,
 } from 'lucide-react';
+import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { ClaimReviewActions } from '@/components/organizer/claim-review-actions';
 import { RecordPaymentDialog } from '@/components/organizer/record-payment-dialog';
@@ -243,9 +245,12 @@ export function PublishedSessionBanner({ session }: PublishedSessionBannerProps)
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="truncate text-sm font-medium text-foreground">
+                      <Link
+                        href={`/players/${share.playerId}`}
+                        className="truncate text-sm font-medium text-foreground underline-offset-4 hover:text-primary hover:underline"
+                      >
                         {share.playerName}
-                      </span>
+                      </Link>
                       <span className="rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
                         {share.tier}
                       </span>
@@ -255,6 +260,14 @@ export function PublishedSessionBanner({ session }: PublishedSessionBannerProps)
                         {share.isOrganizer ? <ShieldCheck className="size-3" /> : null}
                         {formatShareStatusLabel(share.status, share.isOrganizer)}
                       </span>
+                      <Link
+                        href={`/players/${share.playerId}`}
+                        className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+                        aria-label={`View ledger for ${share.playerName}`}
+                      >
+                        <ReceiptText className="size-3" />
+                        <span>Ledger</span>
+                      </Link>
                     </div>
 
                     {!share.isOrganizer && (
@@ -266,6 +279,16 @@ export function PublishedSessionBanner({ session }: PublishedSessionBannerProps)
                               {formatInr(share.paidPaise + share.creditAppliedPaise)}
                             </strong>{' '}
                             of <span className="font-mono">{formatInr(share.sharePaise)}</span>
+                            {share.creditAppliedPaise > 0 && (
+                              <>
+                                {' '}
+                                (incl.{' '}
+                                <span className="font-mono text-emerald-700">
+                                  {formatInr(share.creditAppliedPaise)} credit
+                                </span>
+                                )
+                              </>
+                            )}
                           </>
                         ) : (
                           <>
