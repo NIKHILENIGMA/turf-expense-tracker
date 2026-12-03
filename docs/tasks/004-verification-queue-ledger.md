@@ -247,7 +247,7 @@ All endpoints require organizer authentication (`requireOrganizer()`), validate 
 | Task | Layer | Title | Status |
 |---|---|---|---|
 | `TASK-01` | Data Layer | `payment_allocations` Drizzle Schema & Enums | `COMPLETED` |
-| `TASK-02` | Data Layer | Generate & Apply `payment_allocations` SQL Migration | `TO_DO` |
+| `TASK-02` | Data Layer | Generate & Apply `payment_allocations` SQL Migration | `COMPLETED` |
 | `TASK-03` | Pure Domain | Target-Share Payment Allocator (`allocation.ts`) & Unit/Property Tests | `TO_DO` |
 | `TASK-04` | Contracts | Verification Queue & Payment Ledger Zod v4 Contracts & Unit Tests | `TO_DO` |
 | `TASK-05` | Session Enrichment | Enrich Organizer `SessionDetailDto` with `pendingClaim` Metadata | `TO_DO` |
@@ -277,7 +277,7 @@ All endpoints require organizer authentication (`requireOrganizer()`), validate 
   3. `drizzle/meta/0003_snapshot.json`
 - **Description:** Run `pnpm db:generate --name add_payment_allocations` to generate the Drizzle SQL migration for `payment_allocation_kind` and `payment_allocations`, inspect the SQL to verify all foreign keys, indexes, and check constraints, and apply it cleanly to local Docker Postgres (`pnpm db:migrate`).
 - **Verification Command:** `pnpm db:migrate && pnpm typecheck`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-03` [Pure Domain]: Target-Share Payment Allocator (`allocation.ts`) & Unit/Property Tests
 - **Target Files (2):**
