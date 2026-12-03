@@ -1,11 +1,19 @@
 import 'server-only';
-import { and, asc, eq, inArray, isNull, ne } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull, ne } from 'drizzle-orm';
 import {
   CONFLICT,
   INTERNAL_SERVER_ERROR,
   NOT_FOUND,
   UNPROCESSABLE_ENTITY,
 } from '@/constants/errors';
+import type {
+  PlayerLedgerAllocationDto,
+  PlayerLedgerCreditTxDto,
+  PlayerLedgerDto,
+  PlayerLedgerPaymentDto,
+  PlayerLedgerPlayerDto,
+  PlayerLedgerShareDto,
+} from '@/contracts/ledger';
 import type {
   ApprovePaymentInput,
   ApprovePaymentResultDto,
@@ -14,13 +22,22 @@ import type {
   RecordPaymentResultDto,
   RejectPaymentInput,
   RejectPaymentResultDto,
+  ReversePaymentInput,
+  ReversePaymentResultDto,
   VerificationQueueDto,
   VerificationQueueItemDto,
 } from '@/contracts/payments';
-import { allocatePayment } from '@/domain/allocation';
+import {
+  allocatePayment,
+  orderSharesForHybridFifo,
+  planPaymentReversal,
+  ReversalError,
+} from '@/domain/allocation';
 import { computeNetDuePaise, deriveShareStatus } from '@/domain/share-status';
 import { type Database, getDb } from '@/server/db/client';
 import {
+  type CreditTransactionReason,
+  creditTransactions,
   groups,
   type PaymentAllocationKind,
   type PaymentMode,
@@ -72,6 +89,7 @@ export type OwnedPaymentRecord = {
   receivedAt: Date;
   approvedAt: Date | null;
   rejectedReason: string | null;
+  reversesPaymentId?: string | null;
   note: string | null;
   idempotencyKey: string | null;
 };
@@ -80,6 +98,8 @@ export type ShareWithSessionRecord = {
   id: string;
   sessionId: string;
   sessionStatus: SessionStatus;
+  sessionDate?: string;
+  createdAt?: Date;
   playerId: string;
   sharePaise: number;
   creditAppliedPaise: number;
@@ -92,6 +112,14 @@ export type LockedOwnedPlayerRecord = {
   id: string;
   groupId: string;
   isOrganizer: boolean;
+  creditBalancePaise?: number;
+};
+
+export type PlayerLedgerRawData = {
+  player: PlayerLedgerPlayerDto & { creditBalancePaise: number };
+  shares: Array<Omit<PlayerLedgerShareDto, 'netDuePaise'>>;
+  payments: Array<Omit<PlayerLedgerPaymentDto, 'canReverse'>>;
+  creditTransactions: PlayerLedgerCreditTxDto[];
 };
 
 export interface PaymentLedgerTxStore {
@@ -102,6 +130,7 @@ export interface PaymentLedgerTxStore {
     userId: string,
     playerId: string,
   ): Promise<LockedOwnedPlayerRecord | null>;
+  getPlayerCreditBalance?(playerId: string): Promise<number>;
   findShareWithSessionById(shareId: string): Promise<ShareWithSessionRecord | null>;
   findPlayerShareInGroup(
     playerId: string,
@@ -112,6 +141,10 @@ export interface PaymentLedgerTxStore {
     playerId: string,
     groupId: string,
   ): Promise<ShareWithSessionRecord | null>;
+  listOpenSharesForPlayerInGroup?(
+    playerId: string,
+    groupId: string,
+  ): Promise<ShareWithSessionRecord[]>;
   hasPendingClaimForShare(shareId: string, excludePaymentId?: string): Promise<boolean>;
   listAllocationsForPayment(paymentId: string): Promise<PaymentAllocationDto[]>;
   updatePaymentApproved(
@@ -122,11 +155,25 @@ export interface PaymentLedgerTxStore {
     paymentId: string,
     values: { rejectedReason: string | null },
   ): Promise<void>;
+  updatePaymentReversed?(paymentId: string): Promise<void>;
+  findReversalForPayment?(reversedPaymentId: string): Promise<OwnedPaymentRecord | null>;
   insertOrganizerPayment(values: {
     groupId: string;
     payerPlayerId: string;
     amountPaise: number;
     mode: PaymentMode;
+    receivedAt: Date;
+    approvedAt: Date;
+    approvedBy: string;
+    note: string | null;
+    idempotencyKey: string;
+  }): Promise<OwnedPaymentRecord>;
+  insertReversalPayment?(values: {
+    groupId: string;
+    payerPlayerId: string;
+    amountPaise: number;
+    mode: PaymentMode;
+    reversesPaymentId: string;
     receivedAt: Date;
     approvedAt: Date;
     approvedBy: string;
@@ -142,6 +189,19 @@ export interface PaymentLedgerTxStore {
       kind: PaymentAllocationKind;
     }>,
   ): Promise<PaymentAllocationDto[]>;
+  insertCreditTransaction?(values: {
+    playerId: string;
+    deltaPaise: number;
+    reason: CreditTransactionReason;
+    paymentId: string | null;
+    sessionShareId: string | null;
+    createdBy: string | null;
+  }): Promise<void>;
+  updatePlayerCreditBalance?(
+    playerId: string,
+    newCreditBalancePaise: number,
+    updatedAt: Date,
+  ): Promise<void>;
   updateShareAfterPayment(
     shareId: string,
     values: { paidPaise: number; status: ShareStatus; settledAt: Date | null; updatedAt: Date },
@@ -149,11 +209,13 @@ export interface PaymentLedgerTxStore {
   updateShareStatus(shareId: string, status: ShareStatus, updatedAt: Date): Promise<void>;
   areAllSessionSharesSettled(sessionId: string): Promise<boolean>;
   markSessionSettled(sessionId: string, settledAt: Date): Promise<void>;
+  markSessionPublished?(sessionId: string, updatedAt: Date): Promise<void>;
 }
 
 export interface PaymentLedgerStore {
   findOwnedGroup(userId: string, groupId: string): Promise<OwnedGroupRecord | null>;
   listPendingGroupClaims(groupId: string): Promise<QueueClaimRowRecord[]>;
+  loadPlayerLedger?(userId: string, playerId: string): Promise<PlayerLedgerRawData | null>;
   runTransaction<T>(fn: (tx: PaymentLedgerTxStore) => Promise<T>): Promise<T>;
 }
 
@@ -175,6 +237,7 @@ function createDrizzleTxStore(tx: DbTransaction): PaymentLedgerTxStore {
           receivedAt: payments.receivedAt,
           approvedAt: payments.approvedAt,
           rejectedReason: payments.rejectedReason,
+          reversesPaymentId: payments.reversesPaymentId,
           note: payments.note,
           idempotencyKey: payments.idempotencyKey,
         })
@@ -206,6 +269,7 @@ function createDrizzleTxStore(tx: DbTransaction): PaymentLedgerTxStore {
           receivedAt: payments.receivedAt,
           approvedAt: payments.approvedAt,
           rejectedReason: payments.rejectedReason,
+          reversesPaymentId: payments.reversesPaymentId,
           note: payments.note,
           idempotencyKey: payments.idempotencyKey,
         })
@@ -231,6 +295,7 @@ function createDrizzleTxStore(tx: DbTransaction): PaymentLedgerTxStore {
           id: players.id,
           groupId: players.groupId,
           isOrganizer: players.isOrganizer,
+          creditBalancePaise: players.creditBalancePaise,
         })
         .from(players)
         .innerJoin(groups, eq(players.groupId, groups.id))
@@ -248,12 +313,24 @@ function createDrizzleTxStore(tx: DbTransaction): PaymentLedgerTxStore {
       return row ?? null;
     },
 
+    async getPlayerCreditBalance(playerId) {
+      const [row] = await tx
+        .select({ creditBalancePaise: players.creditBalancePaise })
+        .from(players)
+        .where(eq(players.id, playerId))
+        .limit(1);
+
+      return row?.creditBalancePaise ?? 0;
+    },
+
     async findShareWithSessionById(shareId) {
       const [row] = await tx
         .select({
           id: sessionShares.id,
           sessionId: sessionShares.sessionId,
           sessionStatus: turfSessions.status,
+          sessionDate: turfSessions.sessionDate,
+          createdAt: sessionShares.createdAt,
           playerId: sessionShares.playerId,
           sharePaise: sessionShares.sharePaise,
           creditAppliedPaise: sessionShares.creditAppliedPaise,
@@ -276,6 +353,8 @@ function createDrizzleTxStore(tx: DbTransaction): PaymentLedgerTxStore {
           id: sessionShares.id,
           sessionId: sessionShares.sessionId,
           sessionStatus: turfSessions.status,
+          sessionDate: turfSessions.sessionDate,
+          createdAt: sessionShares.createdAt,
           playerId: sessionShares.playerId,
           sharePaise: sessionShares.sharePaise,
           creditAppliedPaise: sessionShares.creditAppliedPaise,
@@ -299,11 +378,18 @@ function createDrizzleTxStore(tx: DbTransaction): PaymentLedgerTxStore {
     },
 
     async findOldestOpenShareForPlayer(playerId, groupId) {
+      const openShares = await this.listOpenSharesForPlayerInGroup?.(playerId, groupId);
+      return openShares?.[0] ?? null;
+    },
+
+    async listOpenSharesForPlayerInGroup(playerId, groupId) {
       const rows = await tx
         .select({
           id: sessionShares.id,
           sessionId: sessionShares.sessionId,
           sessionStatus: turfSessions.status,
+          sessionDate: turfSessions.sessionDate,
+          createdAt: sessionShares.createdAt,
           playerId: sessionShares.playerId,
           sharePaise: sessionShares.sharePaise,
           creditAppliedPaise: sessionShares.creditAppliedPaise,
@@ -328,17 +414,15 @@ function createDrizzleTxStore(tx: DbTransaction): PaymentLedgerTxStore {
           asc(sessionShares.id),
         );
 
-      return (
-        rows.find(
-          (row) =>
-            !row.isOrganizer &&
-            computeNetDuePaise({
-              sharePaise: row.sharePaise,
-              creditAppliedPaise: row.creditAppliedPaise,
-              paidPaise: row.paidPaise,
-              isOrganizer: false,
-            }) > 0,
-        ) ?? null
+      return rows.filter(
+        (row) =>
+          !row.isOrganizer &&
+          computeNetDuePaise({
+            sharePaise: row.sharePaise,
+            creditAppliedPaise: row.creditAppliedPaise,
+            paidPaise: row.paidPaise,
+            isOrganizer: false,
+          }) > 0,
       );
     },
 
@@ -396,6 +480,42 @@ function createDrizzleTxStore(tx: DbTransaction): PaymentLedgerTxStore {
         .where(eq(payments.id, paymentId));
     },
 
+    async updatePaymentReversed(paymentId) {
+      await tx
+        .update(payments)
+        .set({
+          verificationStatus: 'REVERSED',
+        })
+        .where(eq(payments.id, paymentId));
+    },
+
+    async findReversalForPayment(reversedPaymentId) {
+      const [row] = await tx
+        .select({
+          id: payments.id,
+          groupId: payments.groupId,
+          payerPlayerId: payments.payerPlayerId,
+          claimShareId: payments.claimShareId,
+          amountPaise: payments.amountPaise,
+          mode: payments.mode,
+          source: payments.source,
+          verificationStatus: payments.verificationStatus,
+          receivedAt: payments.receivedAt,
+          approvedAt: payments.approvedAt,
+          rejectedReason: payments.rejectedReason,
+          reversesPaymentId: payments.reversesPaymentId,
+          note: payments.note,
+          idempotencyKey: payments.idempotencyKey,
+        })
+        .from(payments)
+        .where(
+          and(eq(payments.source, 'REVERSAL'), eq(payments.reversesPaymentId, reversedPaymentId)),
+        )
+        .limit(1);
+
+      return row ?? null;
+    },
+
     async insertOrganizerPayment(values) {
       const [inserted] = await tx
         .insert(payments)
@@ -426,12 +546,56 @@ function createDrizzleTxStore(tx: DbTransaction): PaymentLedgerTxStore {
           receivedAt: payments.receivedAt,
           approvedAt: payments.approvedAt,
           rejectedReason: payments.rejectedReason,
+          reversesPaymentId: payments.reversesPaymentId,
           note: payments.note,
           idempotencyKey: payments.idempotencyKey,
         });
 
       if (!inserted) {
         throw DomainError.from(INTERNAL_SERVER_ERROR, 'Failed to record direct payment');
+      }
+
+      return inserted;
+    },
+
+    async insertReversalPayment(values) {
+      const [inserted] = await tx
+        .insert(payments)
+        .values({
+          groupId: values.groupId,
+          payerPlayerId: values.payerPlayerId,
+          claimShareId: null,
+          amountPaise: values.amountPaise,
+          mode: values.mode,
+          source: 'REVERSAL',
+          verificationStatus: 'APPROVED',
+          claimedAt: null,
+          receivedAt: values.receivedAt,
+          approvedAt: values.approvedAt,
+          approvedBy: values.approvedBy,
+          reversesPaymentId: values.reversesPaymentId,
+          note: values.note,
+          idempotencyKey: values.idempotencyKey,
+        })
+        .returning({
+          id: payments.id,
+          groupId: payments.groupId,
+          payerPlayerId: payments.payerPlayerId,
+          claimShareId: payments.claimShareId,
+          amountPaise: payments.amountPaise,
+          mode: payments.mode,
+          source: payments.source,
+          verificationStatus: payments.verificationStatus,
+          receivedAt: payments.receivedAt,
+          approvedAt: payments.approvedAt,
+          rejectedReason: payments.rejectedReason,
+          reversesPaymentId: payments.reversesPaymentId,
+          note: payments.note,
+          idempotencyKey: payments.idempotencyKey,
+        });
+
+      if (!inserted) {
+        throw DomainError.from(INTERNAL_SERVER_ERROR, 'Failed to create reversal payment');
       }
 
       return inserted;
@@ -460,6 +624,27 @@ function createDrizzleTxStore(tx: DbTransaction): PaymentLedgerTxStore {
           allocatedPaise: paymentAllocations.allocatedPaise,
           kind: paymentAllocations.kind,
         });
+    },
+
+    async insertCreditTransaction(values) {
+      await tx.insert(creditTransactions).values({
+        playerId: values.playerId,
+        deltaPaise: values.deltaPaise,
+        reason: values.reason,
+        paymentId: values.paymentId,
+        sessionShareId: values.sessionShareId,
+        createdBy: values.createdBy,
+      });
+    },
+
+    async updatePlayerCreditBalance(playerId, newCreditBalancePaise, updatedAt) {
+      await tx
+        .update(players)
+        .set({
+          creditBalancePaise: newCreditBalancePaise,
+          updatedAt,
+        })
+        .where(eq(players.id, playerId));
     },
 
     async updateShareAfterPayment(shareId, values) {
@@ -504,6 +689,17 @@ function createDrizzleTxStore(tx: DbTransaction): PaymentLedgerTxStore {
         })
         .where(and(eq(turfSessions.id, sessionId), eq(turfSessions.status, 'PUBLISHED')));
     },
+
+    async markSessionPublished(sessionId, updatedAt) {
+      await tx
+        .update(turfSessions)
+        .set({
+          status: 'PUBLISHED',
+          settledAt: null,
+          updatedAt,
+        })
+        .where(and(eq(turfSessions.id, sessionId), eq(turfSessions.status, 'SETTLED')));
+    },
   };
 }
 
@@ -522,7 +718,7 @@ function createDrizzleLedgerStore(getDatabase: () => Database): PaymentLedgerSto
     },
 
     async listPendingGroupClaims(groupId) {
-      const rows = await getDatabase()
+      return getDatabase()
         .select({
           paymentId: payments.id,
           sessionId: turfSessions.id,
@@ -547,8 +743,149 @@ function createDrizzleLedgerStore(getDatabase: () => Database): PaymentLedgerSto
         .innerJoin(turfSessions, eq(sessionShares.sessionId, turfSessions.id))
         .where(and(eq(payments.groupId, groupId), eq(payments.verificationStatus, 'PENDING')))
         .orderBy(asc(payments.createdAt), asc(payments.id));
+    },
 
-      return rows;
+    async loadPlayerLedger(userId, playerId) {
+      const db = getDatabase();
+      const [playerRow] = await db
+        .select({
+          id: players.id,
+          groupId: players.groupId,
+          groupName: groups.name,
+          name: players.name,
+          phone: players.phone,
+          defaultTier: players.defaultTier,
+          isOrganizer: players.isOrganizer,
+          creditBalancePaise: players.creditBalancePaise,
+        })
+        .from(players)
+        .innerJoin(groups, eq(players.groupId, groups.id))
+        .where(
+          and(eq(players.id, playerId), eq(groups.ownerUserId, userId), isNull(groups.archivedAt)),
+        )
+        .limit(1);
+
+      if (!playerRow) {
+        return null;
+      }
+
+      const [shareRows, paymentRows, creditRows] = await Promise.all([
+        db
+          .select({
+            shareId: sessionShares.id,
+            sessionId: turfSessions.id,
+            sessionTitle: turfSessions.title,
+            sessionDate: turfSessions.sessionDate,
+            sessionStatus: turfSessions.status,
+            tier: sessionShares.tier,
+            sharePaise: sessionShares.sharePaise,
+            creditAppliedPaise: sessionShares.creditAppliedPaise,
+            paidPaise: sessionShares.paidPaise,
+            status: sessionShares.status,
+          })
+          .from(sessionShares)
+          .innerJoin(turfSessions, eq(sessionShares.sessionId, turfSessions.id))
+          .where(
+            and(
+              eq(sessionShares.playerId, playerRow.id),
+              inArray(turfSessions.status, ['PUBLISHED', 'SETTLED']),
+            ),
+          )
+          .orderBy(desc(turfSessions.sessionDate), desc(sessionShares.createdAt)),
+        db
+          .select({
+            id: payments.id,
+            amountPaise: payments.amountPaise,
+            mode: payments.mode,
+            source: payments.source,
+            verificationStatus: payments.verificationStatus,
+            receivedAt: payments.receivedAt,
+            approvedAt: payments.approvedAt,
+            rejectedReason: payments.rejectedReason,
+            reversesPaymentId: payments.reversesPaymentId,
+            note: payments.note,
+          })
+          .from(payments)
+          .where(eq(payments.payerPlayerId, playerRow.id))
+          .orderBy(desc(payments.receivedAt), desc(payments.createdAt)),
+        db
+          .select({
+            id: creditTransactions.id,
+            deltaPaise: creditTransactions.deltaPaise,
+            reason: creditTransactions.reason,
+            paymentId: creditTransactions.paymentId,
+            sessionShareId: creditTransactions.sessionShareId,
+            sessionTitle: turfSessions.title,
+            createdAt: creditTransactions.createdAt,
+          })
+          .from(creditTransactions)
+          .leftJoin(sessionShares, eq(creditTransactions.sessionShareId, sessionShares.id))
+          .leftJoin(turfSessions, eq(sessionShares.sessionId, turfSessions.id))
+          .where(eq(creditTransactions.playerId, playerRow.id))
+          .orderBy(desc(creditTransactions.createdAt), desc(creditTransactions.id)),
+      ]);
+
+      const paymentIds = paymentRows.map((p) => p.id);
+      const allocsByPaymentId = new Map<string, PlayerLedgerAllocationDto[]>();
+      if (paymentIds.length > 0) {
+        const allocRows = await db
+          .select({
+            id: paymentAllocations.id,
+            paymentId: paymentAllocations.paymentId,
+            kind: paymentAllocations.kind,
+            allocatedPaise: paymentAllocations.allocatedPaise,
+            sessionShareId: paymentAllocations.sessionShareId,
+            sessionId: turfSessions.id,
+            sessionTitle: turfSessions.title,
+            sessionDate: turfSessions.sessionDate,
+          })
+          .from(paymentAllocations)
+          .leftJoin(sessionShares, eq(paymentAllocations.sessionShareId, sessionShares.id))
+          .leftJoin(turfSessions, eq(sessionShares.sessionId, turfSessions.id))
+          .where(inArray(paymentAllocations.paymentId, paymentIds))
+          .orderBy(asc(paymentAllocations.createdAt), asc(paymentAllocations.id));
+
+        for (const row of allocRows) {
+          const list = allocsByPaymentId.get(row.paymentId) ?? [];
+          list.push({
+            id: row.id,
+            kind: row.kind,
+            allocatedPaise: row.allocatedPaise,
+            sessionShareId: row.sessionShareId,
+            sessionId: row.sessionId,
+            sessionTitle: row.sessionTitle,
+            sessionDate: row.sessionDate,
+          });
+          allocsByPaymentId.set(row.paymentId, list);
+        }
+      }
+
+      return {
+        player: playerRow,
+        shares: shareRows,
+        payments: paymentRows.map((p) => ({
+          id: p.id,
+          amountPaise: p.amountPaise,
+          mode: p.mode,
+          source: p.source,
+          verificationStatus: p.verificationStatus,
+          receivedAt: p.receivedAt.toISOString(),
+          approvedAt: p.approvedAt ? p.approvedAt.toISOString() : null,
+          rejectedReason: p.rejectedReason,
+          reversesPaymentId: p.reversesPaymentId,
+          note: p.note,
+          allocations: allocsByPaymentId.get(p.id) ?? [],
+        })),
+        creditTransactions: creditRows.map((c) => ({
+          id: c.id,
+          deltaPaise: c.deltaPaise,
+          reason: c.reason,
+          paymentId: c.paymentId,
+          sessionShareId: c.sessionShareId,
+          sessionTitle: c.sessionTitle,
+          createdAt: c.createdAt.toISOString(),
+        })),
+      };
     },
 
     async runTransaction(fn) {
@@ -558,11 +895,9 @@ function createDrizzleLedgerStore(getDatabase: () => Database): PaymentLedgerSto
 }
 
 /**
- * Handles organizer verification queue reads, claim approval/rejection, and direct
- * offline payment recording backed by the append-only `payment_allocations` ledger (`FEAT-04`).
- *
- * Uses a lazy `this.db` getter so importing the singleton is safe during Next.js static
- * builds and accepts optional DB/clock/store providers for deterministic unit testing.
+ * Handles organizer verification queue reads, hybrid cross-session FIFO claim approval
+ * and direct payment recording, credit wallet surplus/application accounting, compensating
+ * reversals, and per-player ledger assembly (`FEAT-04` + `FEAT-05`).
  */
 export class PaymentLedgerService {
   private readonly store: PaymentLedgerStore;
@@ -630,13 +965,94 @@ export class PaymentLedgerService {
   }
 
   /**
+   * Loads a single organizer-owned player's complete ledger: summary totals, published/settled
+   * session shares, payment history with per-session allocations & `canReverse` eligibility,
+   * and append-only credit wallet transactions.
+   */
+  async getPlayerLedger(userId: string, playerId: string): Promise<PlayerLedgerDto> {
+    if (!this.store.loadPlayerLedger) {
+      throw DomainError.from(INTERNAL_SERVER_ERROR, 'Player ledger store is not configured');
+    }
+
+    const raw = await this.store.loadPlayerLedger(userId, playerId);
+    if (!raw) {
+      throw DomainError.from(NOT_FOUND, 'Player not found');
+    }
+
+    let totalSharesPaise = 0;
+    let totalCreditAppliedPaise = 0;
+    let totalPaidPaise = 0;
+    let totalOutstandingPaise = 0;
+    let openShareCount = 0;
+
+    const shares: PlayerLedgerShareDto[] = raw.shares.map((share) => {
+      const netDuePaise = computeNetDuePaise({
+        sharePaise: share.sharePaise,
+        creditAppliedPaise: share.creditAppliedPaise,
+        paidPaise: share.paidPaise,
+        isOrganizer: raw.player.isOrganizer,
+      });
+
+      totalSharesPaise += share.sharePaise;
+      totalCreditAppliedPaise += share.creditAppliedPaise;
+      totalPaidPaise += share.paidPaise;
+      totalOutstandingPaise += netDuePaise;
+      if (netDuePaise > 0) {
+        openShareCount += 1;
+      }
+
+      return {
+        ...share,
+        netDuePaise,
+      };
+    });
+
+    const creditBalancePaise = raw.player.creditBalancePaise;
+    const paymentsList: PlayerLedgerPaymentDto[] = raw.payments.map((payment) => {
+      const surplusAllocated = payment.allocations
+        .filter((a) => a.kind === 'CREDIT')
+        .reduce((sum, a) => sum + a.allocatedPaise, 0);
+      const canReverse =
+        payment.verificationStatus === 'APPROVED' &&
+        payment.source !== 'REVERSAL' &&
+        surplusAllocated <= creditBalancePaise;
+
+      return {
+        ...payment,
+        canReverse,
+      };
+    });
+
+    return {
+      player: {
+        id: raw.player.id,
+        groupId: raw.player.groupId,
+        groupName: raw.player.groupName,
+        name: raw.player.name,
+        phone: raw.player.phone,
+        defaultTier: raw.player.defaultTier,
+        isOrganizer: raw.player.isOrganizer,
+      },
+      summary: {
+        totalSharesPaise,
+        totalCreditAppliedPaise,
+        totalPaidPaise,
+        totalOutstandingPaise,
+        creditBalancePaise,
+        openShareCount,
+      },
+      shares,
+      payments: paymentsList,
+      creditTransactions: raw.creditTransactions,
+    };
+  }
+
+  /**
    * Transactionally approves a `PENDING` payment claim (with an optional organizer-edited
-   * `amountPaise`) under a `players FOR UPDATE` row lock:
-   * - Idempotent: if already `APPROVED`, returns existing allocations with `alreadyProcessed: true`.
-   * - Rejects `REJECTED` or `REVERSED` payments with `422 UNPROCESSABLE_ENTITY`.
-   * - Allocates up to `netDuePaise` to `claimShareId` (`SHARE`) and any excess to `CREDIT`,
-   *   inserts `payment_allocations`, updates `session_shares`, and marks the session `SETTLED`
-   *   when all shares are settled.
+   * `amountPaise`) under a `players FOR UPDATE` row lock using hybrid FIFO:
+   * covers `claimShareId` first, spills any extra FIFO across the player's oldest open shares
+   * in the group, credits any leftover to `credit_transactions` (`SURPLUS`) + `credit_balance_paise`,
+   * and auto-settles every session whose shares are now all `SETTLED`.
    */
   async approvePayment(
     userId: string,
@@ -655,6 +1071,10 @@ export class PaymentLedgerService {
       if (!payment) {
         throw DomainError.from(NOT_FOUND, 'Payment not found');
       }
+
+      const currentCredit = tx.getPlayerCreditBalance
+        ? await tx.getPlayerCreditBalance(payment.payerPlayerId)
+        : 0;
 
       if (payment.verificationStatus === 'APPROVED') {
         const [allocations, share] = await Promise.all([
@@ -684,6 +1104,9 @@ export class PaymentLedgerService {
           allocatedSharePaise,
           surplusPaise,
           allocations,
+          affectedSessionIds: share ? [share.sessionId] : [],
+          settledSessionIds: share?.sessionStatus === 'SETTLED' ? [share.sessionId] : [],
+          newCreditBalancePaise: currentCredit,
           alreadyProcessed: true,
         };
       }
@@ -698,22 +1121,49 @@ export class PaymentLedgerService {
         ? await tx.findShareWithSessionById(payment.claimShareId)
         : null;
 
+      const openShares = tx.listOpenSharesForPlayerInGroup
+        ? await tx.listOpenSharesForPlayerInGroup(payment.payerPlayerId, payment.groupId)
+        : claimShare
+          ? [claimShare]
+          : [];
+
+      const shareById = new Map<string, ShareWithSessionRecord>();
+      for (const s of openShares) {
+        shareById.set(s.id, s);
+      }
+      if (claimShare && !shareById.has(claimShare.id)) {
+        shareById.set(claimShare.id, claimShare);
+      }
+
+      const orderedShares = orderSharesForHybridFifo(
+        [...shareById.values()].map((s) => ({
+          ...s,
+          shareId: s.id,
+          sessionDate: s.sessionDate ?? '9999-12-31',
+          createdAtIso: (s.createdAt ?? now).toISOString(),
+        })),
+        payment.claimShareId,
+      );
+
+      const pendingChecks = await Promise.all(
+        orderedShares.map(
+          async (s) => [s.id, await tx.hasPendingClaimForShare(s.id, payment.id)] as const,
+        ),
+      );
+      const otherPendingByShareId = new Map(pendingChecks);
+
       const allocationPlan = allocatePayment({
         amountPaise: finalAmountPaise,
         payerPlayerId: payment.payerPlayerId,
-        targetShares: claimShare
-          ? [
-              {
-                shareId: claimShare.id,
-                playerId: claimShare.playerId,
-                sharePaise: claimShare.sharePaise,
-                creditAppliedPaise: claimShare.creditAppliedPaise,
-                paidPaise: claimShare.paidPaise,
-                isOrganizer: claimShare.isOrganizer,
-                hasOtherPendingClaim: false,
-              },
-            ]
-          : [],
+        targetShares: orderedShares.map((s) => ({
+          shareId: s.id,
+          playerId: s.playerId,
+          sharePaise: s.sharePaise,
+          creditAppliedPaise: s.creditAppliedPaise,
+          paidPaise: s.paidPaise,
+          isOrganizer: s.isOrganizer,
+          hasOtherPendingClaim: otherPendingByShareId.get(s.id) ?? false,
+        })),
       });
 
       await tx.updatePaymentApproved(payment.id, {
@@ -732,8 +1182,27 @@ export class PaymentLedgerService {
         })),
       );
 
-      let nextShareStatus: ShareStatus | null = claimShare?.status ?? null;
-      let nextSessionStatus: SessionStatus | null = claimShare?.sessionStatus ?? null;
+      let newCreditBalancePaise = currentCredit;
+      if (allocationPlan.surplusPaise > 0) {
+        newCreditBalancePaise = currentCredit + allocationPlan.surplusPaise;
+        if (tx.insertCreditTransaction) {
+          await tx.insertCreditTransaction({
+            playerId: payment.payerPlayerId,
+            deltaPaise: allocationPlan.surplusPaise,
+            reason: 'SURPLUS',
+            paymentId: payment.id,
+            sessionShareId: null,
+            createdBy: userId,
+          });
+        }
+        if (tx.updatePlayerCreditBalance) {
+          await tx.updatePlayerCreditBalance(payment.payerPlayerId, newCreditBalancePaise, now);
+        }
+      }
+
+      let claimShareNextStatus: ShareStatus | null = claimShare?.status ?? null;
+      const affectedSessionIdsSet = new Set<string>();
+      const settledSessionIdsSet = new Set<string>();
 
       for (const updatedShare of allocationPlan.updatedShares) {
         await tx.updateShareAfterPayment(updatedShare.sessionShareId, {
@@ -742,28 +1211,43 @@ export class PaymentLedgerService {
           settledAt: updatedShare.nextStatus === 'SETTLED' ? now : null,
           updatedAt: now,
         });
-        nextShareStatus = updatedShare.nextStatus;
+
+        const meta = shareById.get(updatedShare.sessionShareId);
+        if (meta) {
+          affectedSessionIdsSet.add(meta.sessionId);
+          if (updatedShare.sessionShareId === claimShare?.id) {
+            claimShareNextStatus = updatedShare.nextStatus;
+          }
+          if (updatedShare.nextStatus === 'SETTLED' && meta.sessionStatus === 'PUBLISHED') {
+            const allSettled = await tx.areAllSessionSharesSettled(meta.sessionId);
+            if (allSettled) {
+              await tx.markSessionSettled(meta.sessionId, now);
+              settledSessionIdsSet.add(meta.sessionId);
+            }
+          }
+        }
       }
 
-      if (claimShare && allocationPlan.updatedShares.length === 0) {
+      if (
+        claimShare &&
+        !allocationPlan.updatedShares.some((u) => u.sessionShareId === claimShare.id)
+      ) {
         const recomputed = deriveShareStatus({
           sharePaise: claimShare.sharePaise,
           creditAppliedPaise: claimShare.creditAppliedPaise,
           paidPaise: claimShare.paidPaise,
           isOrganizer: claimShare.isOrganizer,
-          hasPendingClaim: false,
+          hasPendingClaim: otherPendingByShareId.get(claimShare.id) ?? false,
         });
         await tx.updateShareStatus(claimShare.id, recomputed, now);
-        nextShareStatus = recomputed;
+        claimShareNextStatus = recomputed;
       }
 
-      if (claimShare && nextShareStatus === 'SETTLED' && claimShare.sessionStatus === 'PUBLISHED') {
-        const allSettled = await tx.areAllSessionSharesSettled(claimShare.sessionId);
-        if (allSettled) {
-          await tx.markSessionSettled(claimShare.sessionId, now);
-          nextSessionStatus = 'SETTLED';
-        }
-      }
+      const claimSessionStatus: SessionStatus | null = claimShare
+        ? settledSessionIdsSet.has(claimShare.sessionId)
+          ? 'SETTLED'
+          : claimShare.sessionStatus
+        : null;
 
       return {
         paymentId: payment.id,
@@ -775,11 +1259,14 @@ export class PaymentLedgerService {
         verificationStatus: 'APPROVED',
         approvedAt: now.toISOString(),
         shareId: claimShare?.id ?? payment.claimShareId,
-        shareStatus: nextShareStatus,
-        sessionStatus: nextSessionStatus,
+        shareStatus: claimShareNextStatus,
+        sessionStatus: claimSessionStatus,
         allocatedSharePaise: allocationPlan.allocatedSharePaise,
         surplusPaise: allocationPlan.surplusPaise,
         allocations: createdAllocations,
+        affectedSessionIds: [...affectedSessionIdsSet],
+        settledSessionIds: [...settledSessionIdsSet],
+        newCreditBalancePaise,
         alreadyProcessed: false,
       };
     });
@@ -861,8 +1348,9 @@ export class PaymentLedgerService {
 
   /**
    * Transactionally records an organizer-verified direct payment (`CASH` or `UPI`) with an
-   * editable `receivedAt` timestamp, allocating to the specified `sessionShareId` or the
-   * player's oldest open share in the group and holding any surplus as a `CREDIT` allocation.
+   * editable `receivedAt` timestamp using hybrid FIFO (targeted `sessionShareId` first if
+   * provided, otherwise pure oldest-first across all open shares) and deposits any leftover
+   * surplus into the player's credit wallet (`credit_transactions` + `credit_balance_paise`).
    */
   async recordDirectPayment(
     userId: string,
@@ -881,6 +1369,10 @@ export class PaymentLedgerService {
           'Cannot record payments for the organizer self-share',
         );
       }
+
+      const currentCredit =
+        player.creditBalancePaise ??
+        (tx.getPlayerCreditBalance ? await tx.getPlayerCreditBalance(player.id) : 0);
 
       const existingByKey = await tx.findPaymentByIdempotencyKey(input.idempotencyKey);
       if (existingByKey) {
@@ -922,61 +1414,87 @@ export class PaymentLedgerService {
           affectedSessionId: affectedShare?.sessionId ?? null,
           affectedSessionStatus: affectedShare?.sessionStatus ?? null,
           allocations,
+          affectedSessionIds: affectedShare ? [affectedShare.sessionId] : [],
+          settledSessionIds:
+            affectedShare?.sessionStatus === 'SETTLED' ? [affectedShare.sessionId] : [],
+          newCreditBalancePaise: currentCredit,
           created: false,
         };
       }
 
-      let targetShare: ShareWithSessionRecord | null = null;
+      let explicitTargetShare: ShareWithSessionRecord | null = null;
       if (input.sessionShareId) {
-        targetShare = await tx.findPlayerShareInGroup(
+        explicitTargetShare = await tx.findPlayerShareInGroup(
           player.id,
           player.groupId,
           input.sessionShareId,
         );
-        if (!targetShare) {
+        if (!explicitTargetShare) {
           throw DomainError.from(NOT_FOUND, 'Session share not found for this player');
         }
-        if (targetShare.sessionStatus === 'DRAFT') {
+        if (explicitTargetShare.sessionStatus === 'DRAFT') {
           throw DomainError.from(
             UNPROCESSABLE_ENTITY,
             'Cannot record a payment against a draft session',
           );
         }
         const currentStatus = deriveShareStatus({
-          sharePaise: targetShare.sharePaise,
-          creditAppliedPaise: targetShare.creditAppliedPaise,
-          paidPaise: targetShare.paidPaise,
-          isOrganizer: targetShare.isOrganizer,
+          sharePaise: explicitTargetShare.sharePaise,
+          creditAppliedPaise: explicitTargetShare.creditAppliedPaise,
+          paidPaise: explicitTargetShare.paidPaise,
+          isOrganizer: explicitTargetShare.isOrganizer,
         });
-        if (targetShare.status === 'SETTLED' || currentStatus === 'SETTLED') {
+        if (explicitTargetShare.status === 'SETTLED' || currentStatus === 'SETTLED') {
           throw DomainError.from(UNPROCESSABLE_ENTITY, 'This share is already settled');
         }
-      } else {
-        targetShare = await tx.findOldestOpenShareForPlayer(player.id, player.groupId);
       }
 
       const now = this.nowProvider();
       const receivedAt = input.receivedAt ? new Date(input.receivedAt) : now;
-      const hasPendingClaim = targetShare
-        ? await tx.hasPendingClaimForShare(targetShare.id)
-        : false;
+
+      const openShares = tx.listOpenSharesForPlayerInGroup
+        ? await tx.listOpenSharesForPlayerInGroup(player.id, player.groupId)
+        : explicitTargetShare
+          ? [explicitTargetShare]
+          : await tx
+              .findOldestOpenShareForPlayer(player.id, player.groupId)
+              .then((s) => (s ? [s] : []));
+
+      const shareById = new Map<string, ShareWithSessionRecord>();
+      for (const s of openShares) {
+        shareById.set(s.id, s);
+      }
+      if (explicitTargetShare && !shareById.has(explicitTargetShare.id)) {
+        shareById.set(explicitTargetShare.id, explicitTargetShare);
+      }
+
+      const orderedShares = orderSharesForHybridFifo(
+        [...shareById.values()].map((s) => ({
+          ...s,
+          shareId: s.id,
+          sessionDate: s.sessionDate ?? '9999-12-31',
+          createdAtIso: (s.createdAt ?? now).toISOString(),
+        })),
+        explicitTargetShare?.id ?? null,
+      );
+
+      const pendingChecks = await Promise.all(
+        orderedShares.map(async (s) => [s.id, await tx.hasPendingClaimForShare(s.id)] as const),
+      );
+      const pendingByShareId = new Map(pendingChecks);
 
       const allocationPlan = allocatePayment({
         amountPaise: input.amountPaise,
         payerPlayerId: player.id,
-        targetShares: targetShare
-          ? [
-              {
-                shareId: targetShare.id,
-                playerId: targetShare.playerId,
-                sharePaise: targetShare.sharePaise,
-                creditAppliedPaise: targetShare.creditAppliedPaise,
-                paidPaise: targetShare.paidPaise,
-                isOrganizer: targetShare.isOrganizer,
-                hasOtherPendingClaim: hasPendingClaim,
-              },
-            ]
-          : [],
+        targetShares: orderedShares.map((s) => ({
+          shareId: s.id,
+          playerId: s.playerId,
+          sharePaise: s.sharePaise,
+          creditAppliedPaise: s.creditAppliedPaise,
+          paidPaise: s.paidPaise,
+          isOrganizer: s.isOrganizer,
+          hasOtherPendingClaim: pendingByShareId.get(s.id) ?? false,
+        })),
       });
 
       const createdPayment = await tx.insertOrganizerPayment({
@@ -1001,7 +1519,26 @@ export class PaymentLedgerService {
         })),
       );
 
-      let affectedSessionStatus: SessionStatus | null = targetShare?.sessionStatus ?? null;
+      let newCreditBalancePaise = currentCredit;
+      if (allocationPlan.surplusPaise > 0) {
+        newCreditBalancePaise = currentCredit + allocationPlan.surplusPaise;
+        if (tx.insertCreditTransaction) {
+          await tx.insertCreditTransaction({
+            playerId: player.id,
+            deltaPaise: allocationPlan.surplusPaise,
+            reason: 'SURPLUS',
+            paymentId: createdPayment.id,
+            sessionShareId: null,
+            createdBy: userId,
+          });
+        }
+        if (tx.updatePlayerCreditBalance) {
+          await tx.updatePlayerCreditBalance(player.id, newCreditBalancePaise, now);
+        }
+      }
+
+      const affectedSessionIdsSet = new Set<string>();
+      const settledSessionIdsSet = new Set<string>();
 
       for (const updatedShare of allocationPlan.updatedShares) {
         await tx.updateShareAfterPayment(updatedShare.sessionShareId, {
@@ -1011,18 +1548,27 @@ export class PaymentLedgerService {
           updatedAt: now,
         });
 
-        if (
-          targetShare &&
-          updatedShare.nextStatus === 'SETTLED' &&
-          targetShare.sessionStatus === 'PUBLISHED'
-        ) {
-          const allSettled = await tx.areAllSessionSharesSettled(targetShare.sessionId);
-          if (allSettled) {
-            await tx.markSessionSettled(targetShare.sessionId, now);
-            affectedSessionStatus = 'SETTLED';
+        const meta = shareById.get(updatedShare.sessionShareId);
+        if (meta) {
+          affectedSessionIdsSet.add(meta.sessionId);
+          if (updatedShare.nextStatus === 'SETTLED' && meta.sessionStatus === 'PUBLISHED') {
+            const allSettled = await tx.areAllSessionSharesSettled(meta.sessionId);
+            if (allSettled) {
+              await tx.markSessionSettled(meta.sessionId, now);
+              settledSessionIdsSet.add(meta.sessionId);
+            }
           }
         }
       }
+
+      const affectedSessionIds = [...affectedSessionIdsSet];
+      const settledSessionIds = [...settledSessionIdsSet];
+      const primarySessionId = explicitTargetShare?.sessionId ?? affectedSessionIds[0] ?? null;
+      const primarySessionStatus: SessionStatus | null = primarySessionId
+        ? settledSessionIdsSet.has(primarySessionId)
+          ? 'SETTLED'
+          : (explicitTargetShare?.sessionStatus ?? 'PUBLISHED')
+        : null;
 
       return {
         paymentId: createdPayment.id,
@@ -1035,10 +1581,222 @@ export class PaymentLedgerService {
         receivedAt: createdPayment.receivedAt.toISOString(),
         allocatedSharePaise: allocationPlan.allocatedSharePaise,
         surplusPaise: allocationPlan.surplusPaise,
-        affectedSessionId: targetShare?.sessionId ?? null,
-        affectedSessionStatus,
+        affectedSessionId: primarySessionId,
+        affectedSessionStatus: primarySessionStatus,
         allocations: createdAllocations,
+        affectedSessionIds,
+        settledSessionIds,
+        newCreditBalancePaise,
         created: true,
+      };
+    });
+  }
+
+  /**
+   * Transactionally reverses an `APPROVED` non-reversal payment by inserting a compensating
+   * `REVERSAL` payment row (and `REVERSAL` credit transaction if surplus existed), subtracting
+   * share `paid_paise`, and reopening `SETTLED` sessions back to `PUBLISHED`. Rejects with `422`
+   * if surplus credit was already applied to a newer session (`credit_balance_paise < surplusPaise`).
+   */
+  async reversePayment(
+    userId: string,
+    paymentId: string,
+    input: ReversePaymentInput,
+  ): Promise<ReversePaymentResultDto> {
+    return this.store.runTransaction(async (tx) => {
+      const initialPayment = await tx.findOwnedPaymentById(userId, paymentId);
+      if (!initialPayment) {
+        throw DomainError.from(NOT_FOUND, 'Payment not found');
+      }
+
+      await tx.lockPlayerForUpdate(initialPayment.payerPlayerId);
+
+      const payment = await tx.findOwnedPaymentById(userId, paymentId);
+      if (!payment) {
+        throw DomainError.from(NOT_FOUND, 'Payment not found');
+      }
+
+      const currentCredit = tx.getPlayerCreditBalance
+        ? await tx.getPlayerCreditBalance(payment.payerPlayerId)
+        : 0;
+
+      const existingByKey = await tx.findPaymentByIdempotencyKey(input.idempotencyKey);
+      if (existingByKey) {
+        if (existingByKey.source === 'REVERSAL' && existingByKey.reversesPaymentId === payment.id) {
+          const allocations = await tx.listAllocationsForPayment(payment.id);
+          const revertedSharePaise = allocations
+            .filter((a) => a.kind === 'SHARE')
+            .reduce((sum, a) => sum + a.allocatedPaise, 0);
+          const reversedSurplusPaise = allocations
+            .filter((a) => a.kind === 'CREDIT')
+            .reduce((sum, a) => sum + a.allocatedPaise, 0);
+
+          return {
+            reversalPaymentId: existingByKey.id,
+            reversedPaymentId: payment.id,
+            groupId: payment.groupId,
+            payerPlayerId: payment.payerPlayerId,
+            amountPaise: payment.amountPaise,
+            revertedSharePaise,
+            reversedSurplusPaise,
+            newCreditBalancePaise: currentCredit,
+            reopenedSessionIds: [],
+            alreadyReversed: true,
+          };
+        }
+
+        throw DomainError.from(
+          CONFLICT,
+          'Idempotency key has already been used for another payment',
+        );
+      }
+
+      if (payment.verificationStatus === 'REVERSED') {
+        const existingReversal = tx.findReversalForPayment
+          ? await tx.findReversalForPayment(payment.id)
+          : null;
+        const allocations = await tx.listAllocationsForPayment(payment.id);
+        const revertedSharePaise = allocations
+          .filter((a) => a.kind === 'SHARE')
+          .reduce((sum, a) => sum + a.allocatedPaise, 0);
+        const reversedSurplusPaise = allocations
+          .filter((a) => a.kind === 'CREDIT')
+          .reduce((sum, a) => sum + a.allocatedPaise, 0);
+
+        return {
+          reversalPaymentId: existingReversal?.id ?? payment.id,
+          reversedPaymentId: payment.id,
+          groupId: payment.groupId,
+          payerPlayerId: payment.payerPlayerId,
+          amountPaise: payment.amountPaise,
+          revertedSharePaise,
+          reversedSurplusPaise,
+          newCreditBalancePaise: currentCredit,
+          reopenedSessionIds: [],
+          alreadyReversed: true,
+        };
+      }
+
+      if (payment.verificationStatus !== 'APPROVED' || payment.source === 'REVERSAL') {
+        throw DomainError.from(
+          UNPROCESSABLE_ENTITY,
+          'Only approved non-reversal payments can be reversed',
+        );
+      }
+
+      const allocations = await tx.listAllocationsForPayment(payment.id);
+      const uniqueShareIds = [
+        ...new Set(
+          allocations
+            .filter((a) => a.kind === 'SHARE' && a.sessionShareId)
+            .map((a) => a.sessionShareId as string),
+        ),
+      ];
+
+      const affectedShares = (
+        await Promise.all(
+          uniqueShareIds.map(async (shareId) => {
+            const share = await tx.findShareWithSessionById(shareId);
+            if (!share) return null;
+            const hasPendingClaim = await tx.hasPendingClaimForShare(share.id);
+            return {
+              shareId: share.id,
+              sessionId: share.sessionId,
+              sessionStatus: share.sessionStatus,
+              sharePaise: share.sharePaise,
+              creditAppliedPaise: share.creditAppliedPaise,
+              paidPaise: share.paidPaise,
+              isOrganizer: share.isOrganizer,
+              hasPendingClaim,
+            };
+          }),
+        )
+      ).filter((s): s is NonNullable<typeof s> => s !== null);
+
+      let plan: ReturnType<typeof planPaymentReversal>;
+      try {
+        plan = planPaymentReversal({
+          paymentAmountPaise: payment.amountPaise,
+          currentCreditBalancePaise: currentCredit,
+          allocations,
+          affectedShares,
+        });
+      } catch (error) {
+        if (error instanceof ReversalError) {
+          throw DomainError.from(UNPROCESSABLE_ENTITY, error.message, {
+            reversalErrorCode: error.code,
+            ...error.details,
+          });
+        }
+        throw error;
+      }
+
+      if (!tx.insertReversalPayment || !tx.updatePaymentReversed) {
+        throw DomainError.from(INTERNAL_SERVER_ERROR, 'Reversal store methods are not configured');
+      }
+
+      const now = this.nowProvider();
+      await tx.updatePaymentReversed(payment.id);
+
+      const reversalPayment = await tx.insertReversalPayment({
+        groupId: payment.groupId,
+        payerPlayerId: payment.payerPlayerId,
+        amountPaise: payment.amountPaise,
+        mode: payment.mode,
+        reversesPaymentId: payment.id,
+        receivedAt: now,
+        approvedAt: now,
+        approvedBy: userId,
+        note: input.reason ?? null,
+        idempotencyKey: input.idempotencyKey,
+      });
+
+      if (plan.reversedSurplusPaise > 0) {
+        if (tx.insertCreditTransaction) {
+          await tx.insertCreditTransaction({
+            playerId: payment.payerPlayerId,
+            deltaPaise: plan.creditDeltaPaise,
+            reason: 'REVERSAL',
+            paymentId: reversalPayment.id,
+            sessionShareId: null,
+            createdBy: userId,
+          });
+        }
+        if (tx.updatePlayerCreditBalance) {
+          await tx.updatePlayerCreditBalance(
+            payment.payerPlayerId,
+            plan.newCreditBalancePaise,
+            now,
+          );
+        }
+      }
+
+      for (const upd of plan.shareUpdates) {
+        await tx.updateShareAfterPayment(upd.shareId, {
+          paidPaise: upd.newPaidPaise,
+          status: upd.nextStatus,
+          settledAt: upd.nextStatus === 'SETTLED' ? now : null,
+          updatedAt: now,
+        });
+      }
+
+      for (const sessionId of plan.reopenedSessionIds) {
+        if (tx.markSessionPublished) {
+          await tx.markSessionPublished(sessionId, now);
+        }
+      }
+
+      return {
+        reversalPaymentId: reversalPayment.id,
+        reversedPaymentId: payment.id,
+        groupId: payment.groupId,
+        payerPlayerId: payment.payerPlayerId,
+        amountPaise: payment.amountPaise,
+        revertedSharePaise: plan.revertedSharePaise,
+        reversedSurplusPaise: plan.reversedSurplusPaise,
+        newCreditBalancePaise: plan.newCreditBalancePaise,
+        reopenedSessionIds: plan.reopenedSessionIds,
+        alreadyReversed: false,
       };
     });
   }

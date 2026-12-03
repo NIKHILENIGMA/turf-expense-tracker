@@ -229,7 +229,7 @@ Adds the append-only `credit_transactions` table (and `credit_transaction_reason
 | `TASK-04` | Contracts | Player Ledger, Reversal & Credit-Aware Split Preview Zod v4 Contracts | `COMPLETED` |
 | `TASK-05` | Contract Tests | Unit Tests for Ledger, Reversal & Split Credit Contracts | `COMPLETED` |
 | `TASK-06` | Domain Service | Auto-Apply Credit Wallet in `SessionSplitService` (`previewSplit` & `publishSession`) + Tests | `COMPLETED` |
-| `TASK-07` | Domain Service | Cross-Session Hybrid FIFO, Credit Surplus, `reversePayment` & `getPlayerLedger` in `PaymentLedgerService` | `TO_DO` |
+| `TASK-07` | Domain Service | Cross-Session Hybrid FIFO, Credit Surplus, `reversePayment` & `getPlayerLedger` in `PaymentLedgerService` | `COMPLETED` |
 | `TASK-08` | API Routes | `POST /api/v1/payments/:paymentId/reverse` & `GET /api/v1/players/:playerId/ledger` Routes | `TO_DO` |
 | `TASK-09` | Client Hooks | Player Ledger Query, Reversal Mutation & Roster Credit Cache Invalidation | `TO_DO` |
 | `TASK-10` | UI Components | Projected Credit Deduction in `<SplitPreviewCard>` & `<ReversePaymentDialog>` | `TO_DO` |
@@ -309,7 +309,7 @@ Adds the append-only `credit_transactions` table (and `credit_transaction_reason
   - `getPlayerLedger(userId, playerId)`: tenant-checked read assembling `PlayerLedgerDto` (summary totals, session shares, payments with allocations & `canReverse` flag, and `credit_transactions`).
   - Expand `tests/unit/payment-ledger.service.test.ts` to cover multi-session FIFO clearance, hybrid priority spillover, credit wallet surplus bump, `reversePayment` (happy path, session reopen, spent-credit `422`, idempotent retry), and `getPlayerLedger`.
 - **Verification Command:** `pnpm test tests/unit/payment-ledger.service.test.ts && pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-08` [API Routes]: `POST /api/v1/payments/:paymentId/reverse` & `GET /api/v1/players/:playerId/ledger` Routes
 - **Target Files (2):**
