@@ -2,18 +2,17 @@
 
 > **Purpose:** Living handoff log for both developers and new AI agents. Read this alongside [`AGENTS.md`](../AGENTS.md), [`docs/PRD.md`](./PRD.md), [`docs/ARCHITECTURE.md`](./ARCHITECTURE.md), and [`docs/tasks/README.md`](./tasks/README.md) to get instant context on what is already built, conventions agreed upon during reviews, and what comes next.
 >
-> **Last Updated:** `2026-12-02 14:24 IST (+05:30)`
+> **Last Updated:** `2026-12-03 15:44 IST (+05:30)`
 
 ---
 
 ## Current Handoff Snapshot
 
-- **Active Slice:** **`Slice 003` — Shareable Session Link, UPI Pay & "I've Paid" Claim (`FEAT-03`)** (`In Progress` — `5/13` microtasks completed: `TASK-01`–`TASK-05`; see [`docs/tasks/003-public-session-upi-claims.md`](./tasks/003-public-session-upi-claims.md))
-- **Progress:** **`Slice 001` (`FEAT-01`)** and **`Slice 002` (`FEAT-02`)** are **Completed** and merged into `main` (`96b54b7` and `370415a`). **`Slice 003` (`FEAT-03`)** data layer, pure UPI/recovery domain, Zod v4 contracts, and IP rate limiter are implemented and committed.
-- **Next Step:** Implement **`TASK-06`** (`PublicSessionService` & service unit tests) in [`docs/tasks/003-public-session-upi-claims.md`](./tasks/003-public-session-upi-claims.md) on branch `feat/003-public-session-upi-claims`.
-- **Git Branch & Sync:** Working on feature branch **`feat/003-public-session-upi-claims`** at `8310fd8` (5 commits ahead of `origin/feat/003-public-session-upi-claims`).
-- **Local Services:** Docker Compose Postgres 16 container (`turf-tracker-postgres`, port `5432`) has migrations `0000_init_feat01.sql`, `0001_fix_upi_vpa_check_regex.sql`, and `0002_add_payments.sql` applied cleanly.
-- **Verification Status:** `pnpm typecheck`, `pnpm lint` (89 files), and all `Slice 003` unit tests (`23` new tests across `upi.test.ts`, `public-session-contracts.test.ts`, and `rate-limit.test.ts`, bringing total suite to `85` tests) pass cleanly.
+- **Active Slice:** None — **`Slice 001` (`FEAT-01`)**, **`Slice 002` (`FEAT-02`)**, **`Slice 003` (`FEAT-03`)**, and **`Slice 004` (`FEAT-04`)** are all **Completed** (4 of 5 P0 MVP features shipped).
+- **Next Step:** Create feature branch `feat/005-fifo-settlement-credit-wallet` from `main` and slice **`FEAT-05`** (*FIFO Auto-Settlement, Player Credit Wallet, Compensating Reversals & Per-Player Ledger*) into `docs/tasks/005-fifo-settlement-credit-wallet.md`.
+- **Git Branch & Sync:** `feat/004-verification-queue-ledger` pushed to `origin` and merged into `main`.
+- **Local Services:** Docker Compose Postgres 16 container (`turf-tracker-postgres`, port `5432`) has migrations `0000_init_feat01.sql`, `0001_fix_upi_vpa_check_regex.sql`, `0002_add_payments.sql`, and `0003_add_payment_allocations.sql` applied cleanly.
+- **Verification Status:** `pnpm typecheck`, `pnpm lint` (120 files), `pnpm test` (`16/16` test files, **`117/117` tests** passing including 10,000-run split & 5,000-run allocation property tests), and `pnpm build` (`14/14` routes) all exit `0`.
 
 ### Key Conventions & Environment Notes for New Agents
 - **Feature Branch Discipline:** Never commit feature tasks directly to `main`—develop active slices on a dedicated feature branch (currently `feat/003-public-session-upi-claims`) and merge via PR/merge commit once verified.
@@ -126,4 +125,37 @@
 - **14:07 IST** (`2ba9a42`) — **`TASK-02` Completed:** Generated and applied [`drizzle/0002_add_payments.sql`](../drizzle/0002_add_payments.sql) (+ Drizzle meta journal & `0002_snapshot.json`) against local Docker Postgres 16.
 - **14:16 IST** (`fb941f8`) — **`TASK-03` Completed:** Implemented pure framework-free RFC-3986 `upi://pay` deep-link builder ([`src/domain/upi.ts`](../src/domain/upi.ts)), added dual-segment `calculateRecoverySummary()` to [`src/domain/share-status.ts`](../src/domain/share-status.ts), and added 12 unit tests ([`tests/unit/upi.test.ts`](../tests/unit/upi.test.ts)).
 - **14:20 IST** (`f4b59c7`) — **`TASK-04` Completed:** Created Zod v4 public session & claim contracts ([`src/contracts/public-session.ts`](../src/contracts/public-session.ts)) with PII redaction guarantees and 6 unit tests ([`tests/unit/public-session-contracts.test.ts`](../tests/unit/public-session-contracts.test.ts)).
-- **14:23 IST** (`8310fd8`) — **`TASK-05` Completed:** Implemented in-memory `SlidingWindowRateLimiter` + `extractClientIp()` (`10 req / 60s / IP` in [`src/server/rate-limit.ts`](../src/server/rate-limit.ts)) with 5 deterministic unit tests ([`tests/unit/rate-limit.test.ts`](../tests/unit/rate-limit.test.ts)). Paused before `TASK-06` (`PublicSessionService`).
+- **14:23 IST** (`8310fd8`) — **`TASK-05` Completed:** Implemented in-memory `SlidingWindowRateLimiter` + `extractClientIp()` (`10 req / 60s / IP` in [`src/server/rate-limit.ts`](../src/server/rate-limit.ts)) with 5 deterministic unit tests ([`tests/unit/rate-limit.test.ts`](../tests/unit/rate-limit.test.ts)).
+
+### Slice 003 Implementation — Service, Routes, Public UI, UX Fix & Merge to `main`
+- **16:30 IST** (`67a6d51`) — **`TASK-06` Completed:** Implemented class-based `PublicSessionService` ([`src/server/services/public-session.service.ts`](../src/server/services/public-session.service.ts)) with strict PII redaction, transactional `FOR UPDATE` claim submission, idempotency replay/conflict, and duplicate `PENDING` claim replace-merge + 10 unit tests ([`tests/unit/public-session.service.test.ts`](../tests/unit/public-session.service.test.ts)).
+- **16:32 IST** (`d7a4eea`) — **`TASK-07` Completed:** Wired `GET /api/v1/public/sessions/:slug` and rate-limited `POST /api/v1/public/sessions/:slug/claims` Route Handlers.
+- **16:36 IST** (`38b1357`) — **`TASK-08` Completed:** Added 15s-polling `usePublicSessionQuery()`, `useSubmitPublicClaimMutation()`, and SSR-safe `localStorage` device-memory helpers ([`src/lib/queries/public-session.ts`](../src/lib/queries/public-session.ts)).
+- **16:45 IST** (`1743424`) — **`TASK-09` Completed:** Installed `qrcode@1.5.4` + `@types/qrcode@1.5.6`; built `<UpiQrPanel>` ([`src/components/public/upi-qr-panel.tsx`](../src/components/public/upi-qr-panel.tsx)).
+- **16:51 IST** (`da4c8e4`) — **`TASK-10` Completed:** Built `<PublicSessionHeader>` (dual-segment recovery bar + expandable breakdown) and `<PublicAttendeeList>`.
+- **16:56 IST** (`18bb144`) — **`TASK-11` Completed:** Built responsive `<PayClaimSheet>` and `<PublicSessionView>` interactive shell.
+- **17:01 IST** (`abbf746`) — **`TASK-12` Completed:** Built `/s/[slug]` SSR page with OpenGraph metadata (`noindex, nofollow`), `<PublicSessionSkeleton>`, and `not-found.tsx`.
+- **17:06 IST** (`8988bf5`) — **`TASK-13` Completed & `Slice 003` Closed:** Added end-to-end `FEAT-03` smoke suite ([`tests/unit/public-session-smoke.test.ts`](../tests/unit/public-session-smoke.test.ts)), verified `typecheck`, `lint`, `96/96` tests, and `next build`.
+- **17:58 IST** (`befe8d7`, `4a5f9b6`) — **Desktop UPI UX Fix & Merge to `main`:** Added `md:hidden` to the mobile-only `upi://pay` deep-link button in `<UpiQrPanel>` so desktop users see QR + Copy UPI ID without a non-working button; pushed `feat/003-public-session-upi-claims`, merged into `main` (`--no-ff`), pushed `origin/main`, and created branch **`feat/004-verification-queue-ledger`**.
+
+---
+
+## 2026-12-03 (IST +05:30)
+
+### Slice 004 Planning & Implementation — Verification Queue & Payment Ledger (`FEAT-04`)
+- **Sliced `FEAT-04` into `Slice 004`** ([`docs/tasks/004-verification-queue-ledger.md`](./tasks/004-verification-queue-ledger.md), 13 atomic 1–3 file microtasks):
+  - Locked decisions: append-only `payment_allocations` ledger (`SHARE` + `CREDIT` surplus) with pure target-share allocator (`FEAT-05` swaps in cross-session FIFO + `credit_transactions` without schema changes); both group-level `/groups/[groupId]/queue` (30s polling + badge on `/groups/[groupId]`) and inline Approve / Edit Amount / Reject / Record Payment controls on `/sessions/[sessionId]`; defer compensating `REVERSAL` entries to `Slice 005` (`FEAT-05`).
+- **13:11 IST** (`477174b`) — **`TASK-01` Completed:** Added `payment_allocations` Drizzle schema & `payment_allocation_kind` enum ([`src/server/db/schema/payment-allocation.ts`](../src/server/db/schema/payment-allocation.ts), re-exported in [`index.ts`](../src/server/db/schema/index.ts)).
+- **13:14 IST** (`ea7144f`) — **`TASK-02` Completed:** Generated and applied [`drizzle/0003_add_payment_allocations.sql`](../drizzle/0003_add_payment_allocations.sql) against local Docker Postgres 16.
+- **13:18 IST** (`d3f1154`) — **`TASK-03` Completed:** Implemented pure framework-free integer-paise `allocatePayment()` ([`src/domain/allocation.ts`](../src/domain/allocation.ts)) + 6 tests including a 5,000-run `fast-check` paise conservation property test ([`tests/unit/allocation.test.ts`](../tests/unit/allocation.test.ts)).
+- **13:22 IST** (`ccebae7`) — **`TASK-04` Completed:** Created Zod v4 verification queue & payment ledger contracts ([`src/contracts/payments.ts`](../src/contracts/payments.ts)) + 7 boundary unit tests ([`tests/unit/payments-contracts.test.ts`](../tests/unit/payments-contracts.test.ts)).
+- **13:26 IST** (`ecc7c10`) — **`TASK-05` Completed:** Enriched organizer `SessionDetailDto` / `SessionShareDtoSchema` with `pendingClaim` metadata in [`src/contracts/sessions.ts`](../src/contracts/sessions.ts) and [`src/server/services/sessions.service.ts`](../src/server/services/sessions.service.ts).
+- **13:30 IST** (`4169296`) — **`TASK-06` Completed:** Implemented class-based `PaymentLedgerService` ([`src/server/services/payment-ledger.service.ts`](../src/server/services/payment-ledger.service.ts)) with `getGroupQueue`, `approvePayment` (edited amount + idempotent replay + auto-`SETTLED` session), `rejectPayment`, and `recordDirectPayment` (editable `receivedAt` + `idempotencyKey`) + 6 service unit test suites ([`tests/unit/payment-ledger.service.test.ts`](../tests/unit/payment-ledger.service.test.ts)).
+- **13:33 IST** (`3545296`) — **`TASK-07` Completed:** Wired `GET /api/v1/groups/:groupId/queue` and `POST /api/v1/players/:playerId/payments` Route Handlers.
+- **13:43 IST** (`8ee781b`) — **`TASK-08` Completed:** Wired `POST /api/v1/payments/:paymentId/approve` and `POST /api/v1/payments/:paymentId/reject` Route Handlers.
+- **13:45 IST** (`a747bf0`) — **`TASK-09` Completed:** Added 30s-polling `useGroupQueueQuery()` and approve/reject/record mutations ([`src/lib/queries/payments.ts`](../src/lib/queries/payments.ts)).
+- **13:50 IST** (`6819544`) — **`TASK-10` Completed:** Built `<RecordPaymentDialog>` and `<ClaimReviewActions>`.
+- **13:54 IST** (`e8ca309`) — **`TASK-11` Completed:** Built `<VerificationQueueList>`, `/groups/[groupId]/queue` page, and pending-count Verification Queue badge card on `/groups/[groupId]`.
+- **13:58 IST** (`e2ea7a4`) — **`TASK-12` Completed:** Upgraded `<PublishedSessionBanner>` on `/sessions/[sessionId]` with live dual-segment recovery bar, inline Approve / Edit Amount / Reject controls, and Record Payment dialog trigger.
+- **14:02 IST** (`d96f2e5`) — **`TASK-13` Completed & `Slice 004` Closed:** Added end-to-end `FEAT-04` smoke suite ([`tests/unit/payment-ledger-smoke.test.ts`](../tests/unit/payment-ledger-smoke.test.ts)); verified `typecheck`, `lint`, `117/117` tests, and `next build` (`14/14` routes).
+- **15:44 IST** (`7b009c8`) — **Manual-Testing UX Polish:** Added `lastRejectedReason` to public & organizer session share DTOs/services and surfaced rejection reasons on `/s/[slug]` (`<PublicAttendeeList>` & `<PayClaimSheet>`) and `/sessions/[sessionId]`, and made remaining unpaid amounts (`₹X due` + `X unsettled`) prominent in `<PublishedSessionBanner>`. Committed `docs/MEMORY.md`, pushed `feat/004-verification-queue-ledger`, and merged into `main`.
