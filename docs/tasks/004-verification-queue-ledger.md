@@ -250,7 +250,7 @@ All endpoints require organizer authentication (`requireOrganizer()`), validate 
 | `TASK-02` | Data Layer | Generate & Apply `payment_allocations` SQL Migration | `COMPLETED` |
 | `TASK-03` | Pure Domain | Target-Share Payment Allocator (`allocation.ts`) & Unit/Property Tests | `COMPLETED` |
 | `TASK-04` | Contracts | Verification Queue & Payment Ledger Zod v4 Contracts & Unit Tests | `COMPLETED` |
-| `TASK-05` | Session Enrichment | Enrich Organizer `SessionDetailDto` with `pendingClaim` Metadata | `TO_DO` |
+| `TASK-05` | Session Enrichment | Enrich Organizer `SessionDetailDto` with `pendingClaim` Metadata | `COMPLETED` |
 | `TASK-06` | Domain Service | Class-Based `PaymentLedgerService` & Service Unit Tests | `TO_DO` |
 | `TASK-07` | API Routes | Group Queue `GET` & Direct Player Payment `POST` Route Handlers | `TO_DO` |
 | `TASK-08` | API Routes | Payment `approve` & `reject` `POST` Route Handlers | `TO_DO` |
@@ -302,7 +302,7 @@ All endpoints require organizer authentication (`requireOrganizer()`), validate 
   3. `tests/unit/sessions-contracts.test.ts`
 - **Description:** Add `SessionPendingClaimDtoSchema` (`{ id: z.uuid(), amountPaise, mode: z.enum(['UPI', 'CASH']), note: z.string().nullable(), claimedAt: z.iso.datetime() }`) and `pendingClaim: SessionPendingClaimDtoSchema.nullable()` to `SessionShareDtoSchema` in `src/contracts/sessions.ts`. Update `SessionService.getSessionDetail()` in `src/server/services/sessions.service.ts` to batch-load active `PENDING` rows from `payments` for the session's share IDs and attach `pendingClaim` (or `null`) to each share DTO. Add unit test assertions in `tests/unit/sessions-contracts.test.ts`.
 - **Verification Command:** `pnpm test tests/unit/sessions-contracts.test.ts && pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-06` [Domain Service]: Class-Based `PaymentLedgerService` & Service Unit Tests
 - **Target Files (2):**

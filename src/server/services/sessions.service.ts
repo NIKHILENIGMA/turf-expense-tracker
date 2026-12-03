@@ -12,6 +12,7 @@ import type {
   ExpenseItemDto,
   ExpenseItemInput,
   SessionDetailDto,
+  SessionPendingClaimDto,
   SessionShareDto,
   SessionSummaryDto,
   UpdateSessionInput,
@@ -22,6 +23,7 @@ import {
   expenseItems,
   groups,
   type PlayerTier,
+  payments,
   players,
   sessionShares,
   type TurfSession,
@@ -263,6 +265,38 @@ export class SessionService {
       lineTotalPaise: calculateExpenseLineTotalPaise(item),
     }));
 
+    const pendingClaimByShareId = new Map<string, SessionPendingClaimDto>();
+    if (shareRows.length > 0) {
+      const shareIds = shareRows.map((share) => share.id);
+      const pendingRows = await this.db
+        .select({
+          id: payments.id,
+          claimShareId: payments.claimShareId,
+          amountPaise: payments.amountPaise,
+          mode: payments.mode,
+          note: payments.note,
+          claimedAt: payments.claimedAt,
+          createdAt: payments.createdAt,
+        })
+        .from(payments)
+        .where(
+          and(inArray(payments.claimShareId, shareIds), eq(payments.verificationStatus, 'PENDING')),
+        );
+
+      for (const claim of pendingRows) {
+        if (!claim.claimShareId) {
+          continue;
+        }
+        pendingClaimByShareId.set(claim.claimShareId, {
+          id: claim.id,
+          amountPaise: claim.amountPaise,
+          mode: claim.mode,
+          note: claim.note,
+          claimedAt: (claim.claimedAt ?? claim.createdAt).toISOString(),
+        });
+      }
+    }
+
     const mappedShares: SessionShareDto[] = shareRows.map((share) => ({
       id: share.id,
       playerId: share.playerId,
@@ -275,6 +309,7 @@ export class SessionService {
       creditAppliedPaise: share.creditAppliedPaise,
       paidPaise: share.paidPaise,
       status: share.status,
+      pendingClaim: pendingClaimByShareId.get(share.id) ?? null,
     }));
 
     return {

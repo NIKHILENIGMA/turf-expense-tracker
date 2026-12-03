@@ -6,6 +6,7 @@ import {
   AttendeeInputSchema,
   CreateSessionInputSchema,
   ExpenseItemInputSchema,
+  SessionShareDtoSchema,
   UpdateSessionInputSchema,
 } from '@/contracts/sessions';
 import {
@@ -207,5 +208,43 @@ describe('CreateSessionInputSchema & UpdateSessionInputSchema', () => {
 
     expect(parsed.studentWeightBp).toBe(4000);
     expect(parsed.attendees).toHaveLength(2);
+  });
+});
+
+describe('SessionShareDtoSchema pendingClaim enrichment', () => {
+  it('accepts both null and populated pendingClaim metadata on organizer session shares', () => {
+    const baseShare = {
+      id: '33333333-3333-4333-8333-333333333333',
+      playerId: PLAYER_A_ID,
+      playerName: 'Aarav',
+      isOrganizer: false,
+      tier: 'FULL' as const,
+      weightBp: 10_000,
+      customPaise: null,
+      sharePaise: 21_800,
+      creditAppliedPaise: 0,
+      paidPaise: 0,
+    };
+
+    const unpaid = SessionShareDtoSchema.parse({
+      ...baseShare,
+      status: 'UNPAID',
+      pendingClaim: null,
+    });
+    expect(unpaid.pendingClaim).toBeNull();
+
+    const pending = SessionShareDtoSchema.parse({
+      ...baseShare,
+      status: 'PENDING_VERIFICATION',
+      pendingClaim: {
+        id: '44444444-4444-4444-8444-444444444444',
+        amountPaise: 21_800,
+        mode: 'UPI',
+        note: 'Paid via GPay',
+        claimedAt: '2026-12-06T09:20:00.000Z',
+      },
+    });
+    expect(pending.pendingClaim?.amountPaise).toBe(21_800);
+    expect(pending.pendingClaim?.mode).toBe('UPI');
   });
 });
