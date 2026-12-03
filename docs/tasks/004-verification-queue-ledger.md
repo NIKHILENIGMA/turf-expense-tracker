@@ -248,7 +248,7 @@ All endpoints require organizer authentication (`requireOrganizer()`), validate 
 |---|---|---|---|
 | `TASK-01` | Data Layer | `payment_allocations` Drizzle Schema & Enums | `COMPLETED` |
 | `TASK-02` | Data Layer | Generate & Apply `payment_allocations` SQL Migration | `COMPLETED` |
-| `TASK-03` | Pure Domain | Target-Share Payment Allocator (`allocation.ts`) & Unit/Property Tests | `TO_DO` |
+| `TASK-03` | Pure Domain | Target-Share Payment Allocator (`allocation.ts`) & Unit/Property Tests | `COMPLETED` |
 | `TASK-04` | Contracts | Verification Queue & Payment Ledger Zod v4 Contracts & Unit Tests | `TO_DO` |
 | `TASK-05` | Session Enrichment | Enrich Organizer `SessionDetailDto` with `pendingClaim` Metadata | `TO_DO` |
 | `TASK-06` | Domain Service | Class-Based `PaymentLedgerService` & Service Unit Tests | `TO_DO` |
@@ -285,7 +285,7 @@ All endpoints require organizer authentication (`requireOrganizer()`), validate 
   2. `tests/unit/allocation.test.ts`
 - **Description:** Implement framework-free `allocatePayment()` in `src/domain/allocation.ts` (no Next.js, React, Drizzle, or `server-only` imports): accepts `{ amountPaise, payerPlayerId, targetShares }`, validates safe positive integer `amountPaise > 0`, allocates `min(remainingPaise, netDuePaise)` sequentially across eligible open `targetShares` (`!isOrganizer && netDuePaise > 0`) as `{ kind: 'SHARE', sessionShareId, beneficiaryPlayerId, allocatedPaise, newPaidPaise, nextStatus }`, and emits any leftover `surplusPaise > 0` as `{ kind: 'CREDIT', sessionShareId: null, beneficiaryPlayerId: payerPlayerId, allocatedPaise: surplusPaise }` so `Σ allocatedPaise === amountPaise` always holds. Add unit tests and a `fast-check` property test in `tests/unit/allocation.test.ts` covering exact match, partial payment, overpayment surplus, already-settled/organizer share skipping, and paise conservation across 5,000 random inputs.
 - **Verification Command:** `pnpm test tests/unit/allocation.test.ts && pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-04` [Contracts]: Verification Queue & Payment Ledger Zod v4 Contracts & Unit Tests
 - **Target Files (2):**
