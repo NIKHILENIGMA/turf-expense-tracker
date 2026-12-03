@@ -230,7 +230,7 @@ Adds the append-only `credit_transactions` table (and `credit_transaction_reason
 | `TASK-05` | Contract Tests | Unit Tests for Ledger, Reversal & Split Credit Contracts | `COMPLETED` |
 | `TASK-06` | Domain Service | Auto-Apply Credit Wallet in `SessionSplitService` (`previewSplit` & `publishSession`) + Tests | `COMPLETED` |
 | `TASK-07` | Domain Service | Cross-Session Hybrid FIFO, Credit Surplus, `reversePayment` & `getPlayerLedger` in `PaymentLedgerService` | `COMPLETED` |
-| `TASK-08` | API Routes | `POST /api/v1/payments/:paymentId/reverse` & `GET /api/v1/players/:playerId/ledger` Routes | `TO_DO` |
+| `TASK-08` | API Routes | `POST /api/v1/payments/:paymentId/reverse` & `GET /api/v1/players/:playerId/ledger` Routes | `COMPLETED` |
 | `TASK-09` | Client Hooks | Player Ledger Query, Reversal Mutation & Roster Credit Cache Invalidation | `TO_DO` |
 | `TASK-10` | UI Components | Projected Credit Deduction in `<SplitPreviewCard>` & `<ReversePaymentDialog>` | `TO_DO` |
 | `TASK-11` | UI & Route | `<PlayerLedgerView>` & `/players/[playerId]` Organizer Page | `TO_DO` |
@@ -317,7 +317,7 @@ Adds the append-only `credit_transactions` table (and `credit_transaction_reason
   2. `src/app/api/v1/players/[playerId]/ledger/route.ts`
 - **Description:** Wire thin Next.js 16 Route Handlers (no `dynamic` or `runtime` exports) with `requireOrganizer()`, `z.uuid()` param validation, `parseJsonBody(request, ReversePaymentInputSchema)` on `POST /reverse`, `Cache-Control: no-store`, and `handleRouteError()`.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-09` [Client Hooks]: Player Ledger Query, Reversal Mutation & Roster Credit Cache Invalidation
 - **Target Files (2):**
