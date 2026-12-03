@@ -13,7 +13,8 @@ import type {
   SplitPreviewDto,
   SplitPreviewShareDto,
 } from '@/contracts/split';
-import { deriveShareStatus } from '@/domain/share-status';
+import { computeCreditApplication } from '@/domain/allocation';
+import { deriveShareStatus, type ShareStatus } from '@/domain/share-status';
 import {
   calculateWeightedSplit,
   type SplitAttendeeInput,
@@ -21,7 +22,13 @@ import {
   type SplitTier,
 } from '@/domain/split';
 import { type Database, getDb } from '@/server/db/client';
-import { groups, players, sessionShares, turfSessions } from '@/server/db/schema';
+import {
+  creditTransactions,
+  groups,
+  players,
+  sessionShares,
+  turfSessions,
+} from '@/server/db/schema';
 import { DomainError } from '@/server/errors';
 import { type SessionService, sessionService } from '@/server/services/sessions.service';
 import { generatePublicSlug } from '@/utils/slug';
@@ -77,7 +84,74 @@ type AttendeeMeta = {
   isOrganizer: boolean;
   tier: SplitTier;
   customPaise: number | null;
+  creditBalancePaise: number;
 };
+
+export type PublishShareCreditPlanItem = {
+  shareId: string;
+  playerId: string;
+  weightBp: number;
+  sharePaise: number;
+  creditAppliedPaise: number;
+  remainingCreditPaise: number;
+  nextStatus: ShareStatus;
+};
+
+export type PublishShareCreditPlan = {
+  items: PublishShareCreditPlanItem[];
+  allSharesSettled: boolean;
+};
+
+/**
+ * Pure planner computing per-share credit wallet deductions and resulting statuses
+ * during `SessionSplitService.publishSession()`.
+ */
+export function planPublishShareCreditApplications(
+  computedShares: ReadonlyArray<{ playerId: string; weightBp: number; sharePaise: number }>,
+  shareMetaByPlayerId: ReadonlyMap<
+    string,
+    { id: string; isOrganizer: boolean; creditBalancePaise: number }
+  >,
+): PublishShareCreditPlan {
+  const items: PublishShareCreditPlanItem[] = [];
+  let allSharesSettled = true;
+
+  for (const computed of computedShares) {
+    const meta = shareMetaByPlayerId.get(computed.playerId);
+    if (!meta) {
+      continue;
+    }
+
+    const credit = computeCreditApplication({
+      availableCreditPaise: meta.creditBalancePaise,
+      sharePaise: computed.sharePaise,
+      isOrganizer: meta.isOrganizer,
+    });
+
+    const nextStatus = deriveShareStatus({
+      sharePaise: computed.sharePaise,
+      creditAppliedPaise: credit.creditAppliedPaise,
+      paidPaise: 0,
+      isOrganizer: meta.isOrganizer,
+    });
+
+    if (nextStatus !== 'SETTLED') {
+      allSharesSettled = false;
+    }
+
+    items.push({
+      shareId: meta.id,
+      playerId: computed.playerId,
+      weightBp: computed.weightBp,
+      sharePaise: computed.sharePaise,
+      creditAppliedPaise: credit.creditAppliedPaise,
+      remainingCreditPaise: credit.remainingCreditPaise,
+      nextStatus,
+    });
+  }
+
+  return { items, allSharesSettled };
+}
 
 /**
  * Handles weighted split dry-run previews and transactional, idempotent session
@@ -127,6 +201,7 @@ export class SessionSplitService {
             name: players.name,
             isOrganizer: players.isOrganizer,
             defaultCustomPaise: players.defaultCustomPaise,
+            creditBalancePaise: players.creditBalancePaise,
           })
           .from(players)
           .where(
@@ -161,6 +236,7 @@ export class SessionSplitService {
             isOrganizer: player.isOrganizer,
             tier: attendee.tier,
             customPaise,
+            creditBalancePaise: player.creditBalancePaise,
           };
         });
       }
@@ -172,6 +248,7 @@ export class SessionSplitService {
           isOrganizer: players.isOrganizer,
           tier: sessionShares.tier,
           customPaise: sessionShares.customPaise,
+          creditBalancePaise: players.creditBalancePaise,
         })
         .from(sessionShares)
         .innerJoin(players, eq(sessionShares.playerId, players.id))
@@ -208,9 +285,15 @@ export class SessionSplitService {
         const meta = metaById.get(share.playerId);
         const isOrganizer = meta?.isOrganizer ?? false;
         const playerName = meta?.playerName ?? '';
+        const creditAvailablePaise = meta?.creditBalancePaise ?? 0;
+        const credit = computeCreditApplication({
+          availableCreditPaise: creditAvailablePaise,
+          sharePaise: share.sharePaise,
+          isOrganizer,
+        });
         const resultingStatus = deriveShareStatus({
           sharePaise: share.sharePaise,
-          creditAppliedPaise: 0,
+          creditAppliedPaise: credit.creditAppliedPaise,
           paidPaise: 0,
           isOrganizer,
         });
@@ -223,6 +306,9 @@ export class SessionSplitService {
           weightBp: share.weightBp,
           customPaise: share.customPaise,
           sharePaise: share.sharePaise,
+          creditAvailablePaise,
+          creditAppliedPaise: credit.creditAppliedPaise,
+          netDuePaise: credit.netDuePaise,
           resultingStatus,
         };
       })
@@ -329,42 +415,75 @@ export class SessionSplitService {
         );
       }
 
-      const shareRowByPlayerId = new Map(shareRows.map((row) => [row.playerId, row]));
+      const attendeePlayerIds = shareRows.map((row) => row.playerId);
+      const lockedPlayers =
+        attendeePlayerIds.length > 0
+          ? await tx
+              .select({
+                id: players.id,
+                creditBalancePaise: players.creditBalancePaise,
+              })
+              .from(players)
+              .where(inArray(players.id, attendeePlayerIds))
+              .orderBy(asc(players.id))
+              .for('update')
+          : [];
+      const creditByPlayerId = new Map(
+        lockedPlayers.map((player) => [player.id, player.creditBalancePaise]),
+      );
+
+      const shareMetaByPlayerId = new Map(
+        shareRows.map((row) => [
+          row.playerId,
+          {
+            id: row.id,
+            isOrganizer: row.isOrganizer,
+            creditBalancePaise: creditByPlayerId.get(row.playerId) ?? 0,
+          },
+        ]),
+      );
+
+      const creditPlan = planPublishShareCreditApplications(
+        splitResult.shares,
+        shareMetaByPlayerId,
+      );
       const now = new Date();
-      let allSharesSettled = true;
 
-      for (const computed of splitResult.shares) {
-        const shareRow = shareRowByPlayerId.get(computed.playerId);
-        if (!shareRow) {
-          continue;
-        }
-
-        const nextStatus = deriveShareStatus({
-          sharePaise: computed.sharePaise,
-          creditAppliedPaise: 0,
-          paidPaise: 0,
-          isOrganizer: shareRow.isOrganizer,
-        });
-
-        if (nextStatus !== 'SETTLED') {
-          allSharesSettled = false;
-        }
-
+      for (const item of creditPlan.items) {
         await tx
           .update(sessionShares)
           .set({
-            weightBp: computed.weightBp,
-            sharePaise: computed.sharePaise,
-            creditAppliedPaise: 0,
-            status: nextStatus,
-            settledAt: nextStatus === 'SETTLED' ? now : null,
+            weightBp: item.weightBp,
+            sharePaise: item.sharePaise,
+            creditAppliedPaise: item.creditAppliedPaise,
+            status: item.nextStatus,
+            settledAt: item.nextStatus === 'SETTLED' ? now : null,
             updatedAt: now,
           })
-          .where(eq(sessionShares.id, shareRow.id));
+          .where(eq(sessionShares.id, item.shareId));
+
+        if (item.creditAppliedPaise > 0) {
+          await tx.insert(creditTransactions).values({
+            playerId: item.playerId,
+            deltaPaise: -item.creditAppliedPaise,
+            reason: 'APPLIED',
+            paymentId: null,
+            sessionShareId: item.shareId,
+            createdBy: userId,
+          });
+
+          await tx
+            .update(players)
+            .set({
+              creditBalancePaise: item.remainingCreditPaise,
+              updatedAt: now,
+            })
+            .where(eq(players.id, item.playerId));
+        }
       }
 
-      const nextSessionStatus = allSharesSettled ? 'SETTLED' : 'PUBLISHED';
-      const sessionSettledAt = allSharesSettled ? now : null;
+      const nextSessionStatus = creditPlan.allSharesSettled ? 'SETTLED' : 'PUBLISHED';
+      const sessionSettledAt = creditPlan.allSharesSettled ? now : null;
 
       let published = false;
       for (let attempt = 0; attempt < MAX_SLUG_ATTEMPTS; attempt += 1) {

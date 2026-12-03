@@ -228,7 +228,7 @@ Adds the append-only `credit_transactions` table (and `credit_transaction_reason
 | `TASK-03` | Pure Domain | Hybrid FIFO Ordering, Credit Application & Reversal Planner (`allocation.ts`) + Tests | `COMPLETED` |
 | `TASK-04` | Contracts | Player Ledger, Reversal & Credit-Aware Split Preview Zod v4 Contracts | `COMPLETED` |
 | `TASK-05` | Contract Tests | Unit Tests for Ledger, Reversal & Split Credit Contracts | `COMPLETED` |
-| `TASK-06` | Domain Service | Auto-Apply Credit Wallet in `SessionSplitService` (`previewSplit` & `publishSession`) + Tests | `TO_DO` |
+| `TASK-06` | Domain Service | Auto-Apply Credit Wallet in `SessionSplitService` (`previewSplit` & `publishSession`) + Tests | `COMPLETED` |
 | `TASK-07` | Domain Service | Cross-Session Hybrid FIFO, Credit Surplus, `reversePayment` & `getPlayerLedger` in `PaymentLedgerService` | `TO_DO` |
 | `TASK-08` | API Routes | `POST /api/v1/payments/:paymentId/reverse` & `GET /api/v1/players/:playerId/ledger` Routes | `TO_DO` |
 | `TASK-09` | Client Hooks | Player Ledger Query, Reversal Mutation & Roster Credit Cache Invalidation | `TO_DO` |
@@ -297,7 +297,7 @@ Adds the append-only `credit_transactions` table (and `credit_transaction_reason
   - `publishSession()`: inside `this.db.transaction()`, locks non-organizer attendee `players` rows `FOR UPDATE` ordered by `players.id ASC`, applies `creditAppliedPaise = min(player.creditBalancePaise, computed.sharePaise)`, persists `creditAppliedPaise` & derived `status` (`SETTLED` when credit covers the full share) on `session_shares`, inserts `APPLIED` (`deltaPaise = -creditAppliedPaise`) rows into `credit_transactions`, decrements `players.credit_balance_paise`, and marks the session `SETTLED` if all shares settle at publish.
   - Add unit tests in `tests/unit/session-split-credit.test.ts` verifying partial credit deduction, full credit settlement at publish, organizer `0`-credit rule, and idempotent publish safety.
 - **Verification Command:** `pnpm test tests/unit/session-split-credit.test.ts && pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-07` [Domain Service]: Cross-Session Hybrid FIFO, Credit Surplus, `reversePayment` & `getPlayerLedger` in `PaymentLedgerService`
 - **Target Files (2):**
