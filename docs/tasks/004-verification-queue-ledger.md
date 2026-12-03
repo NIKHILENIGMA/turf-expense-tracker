@@ -257,7 +257,7 @@ All endpoints require organizer authentication (`requireOrganizer()`), validate 
 | `TASK-09` | Client Hooks | Verification Queue Query (30s Polling) & Payment Action Mutations | `COMPLETED` |
 | `TASK-10` | UI Components | `<RecordPaymentDialog>` & `<ClaimReviewActions>` Organizer Controls | `COMPLETED` |
 | `TASK-11` | UI & Route | `<VerificationQueueList>`, `/groups/[groupId]/queue` Page & Group Badge Link | `COMPLETED` |
-| `TASK-12` | UI Components | Inline Claim Verification & Record Payment Actions in `<PublishedSessionBanner>` | `TO_DO` |
+| `TASK-12` | UI Components | Inline Claim Verification & Record Payment Actions in `<PublishedSessionBanner>` | `COMPLETED` |
 | `TASK-13` | Verification & Smoke | End-to-End `FEAT-04` Smoke Test Suite & Full Build Verification | `TO_DO` |
 
 ---
@@ -369,7 +369,7 @@ All endpoints require organizer authentication (`requireOrganizer()`), validate 
   1. `src/components/organizer/published-session-banner.tsx`
 - **Description:** Upgrade `<PublishedSessionBanner>` on `/sessions/[sessionId]` so organizers can verify claims and record offline payments directly from the session screen: display session recovery totals (confirmed vs pending vs remaining), show `paidPaise` / `netDuePaise` per attendee row, render pending claim details + inline `<ClaimReviewActions>` on `PENDING_VERIFICATION` shares, and render a **Record Payment** button on `UNPAID` / `PARTIAL` non-organizer shares that opens `<RecordPaymentDialog>` pre-targeted to that `sessionShareId`.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-13` [Verification & Smoke]: End-to-End `FEAT-04` Smoke Test Suite & Full Build Verification
 - **Target Files (1):**
