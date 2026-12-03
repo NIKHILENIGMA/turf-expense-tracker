@@ -255,7 +255,7 @@ All endpoints require organizer authentication (`requireOrganizer()`), validate 
 | `TASK-07` | API Routes | Group Queue `GET` & Direct Player Payment `POST` Route Handlers | `COMPLETED` |
 | `TASK-08` | API Routes | Payment `approve` & `reject` `POST` Route Handlers | `COMPLETED` |
 | `TASK-09` | Client Hooks | Verification Queue Query (30s Polling) & Payment Action Mutations | `COMPLETED` |
-| `TASK-10` | UI Components | `<RecordPaymentDialog>` & `<ClaimReviewActions>` Organizer Controls | `TO_DO` |
+| `TASK-10` | UI Components | `<RecordPaymentDialog>` & `<ClaimReviewActions>` Organizer Controls | `COMPLETED` |
 | `TASK-11` | UI & Route | `<VerificationQueueList>`, `/groups/[groupId]/queue` Page & Group Badge Link | `TO_DO` |
 | `TASK-12` | UI Components | Inline Claim Verification & Record Payment Actions in `<PublishedSessionBanner>` | `TO_DO` |
 | `TASK-13` | Verification & Smoke | End-to-End `FEAT-04` Smoke Test Suite & Full Build Verification | `TO_DO` |
@@ -350,7 +350,7 @@ All endpoints require organizer authentication (`requireOrganizer()`), validate 
   - Build `<RecordPaymentDialog>` (`role="dialog"`, `aria-modal="true"`, `Escape` & backdrop close): allows recording a direct `CASH` or `UPI` payment for `{ playerId, playerName, sessionShareId?, sessionTitle?, defaultAmountPaise }` with ₹ amount input, `CASH`/`UPI` toggle, editable `datetime-local` **Received At** input defaulting to current local time (explicitly labeled separate from the session date), optional `140`-char note, stable UUID `idempotencyKey` regenerated on field edits, loading spinner, and inline error alert.
   - Build `<ClaimReviewActions>` taking `{ paymentId, claimedAmountPaise, expectedNetDuePaise }`: provides 1-tap **Approve ₹X**, **Edit Amount** inline override (`Approve Edited ₹Y`), and **Reject** inline disclosure (optional `140`-char rejection reason + **Confirm Reject**), disabling sibling buttons while a mutation is in flight and rendering inline error messages on failure.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-11` [UI & Route]: `<VerificationQueueList>`, `/groups/[groupId]/queue` Page & Group Badge Link
 - **Target Files (3):**
