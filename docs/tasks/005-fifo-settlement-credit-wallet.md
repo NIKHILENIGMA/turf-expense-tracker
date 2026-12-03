@@ -232,7 +232,7 @@ Adds the append-only `credit_transactions` table (and `credit_transaction_reason
 | `TASK-07` | Domain Service | Cross-Session Hybrid FIFO, Credit Surplus, `reversePayment` & `getPlayerLedger` in `PaymentLedgerService` | `COMPLETED` |
 | `TASK-08` | API Routes | `POST /api/v1/payments/:paymentId/reverse` & `GET /api/v1/players/:playerId/ledger` Routes | `COMPLETED` |
 | `TASK-09` | Client Hooks | Player Ledger Query, Reversal Mutation & Roster Credit Cache Invalidation | `COMPLETED` |
-| `TASK-10` | UI Components | Projected Credit Deduction in `<SplitPreviewCard>` & `<ReversePaymentDialog>` | `TO_DO` |
+| `TASK-10` | UI Components | Projected Credit Deduction in `<SplitPreviewCard>` & `<ReversePaymentDialog>` | `COMPLETED` |
 | `TASK-11` | UI & Route | `<PlayerLedgerView>` & `/players/[playerId]` Organizer Page | `TO_DO` |
 | `TASK-12` | UI Navigation | Link `<PlayerRoster>` & `<PublishedSessionBanner>` to `/players/[playerId]` | `TO_DO` |
 | `TASK-13` | Verification & Smoke | End-to-End `FEAT-05` FIFO, Credit Wallet & Reversal Smoke Suite + Build Verification | `TO_DO` |
@@ -335,7 +335,7 @@ Adds the append-only `credit_transactions` table (and `credit_transaction_reason
   - Update `<SplitPreviewCard>` to compute projected `creditAppliedPaise` from `players[].creditBalancePaise` via `computeCreditApplication()`, displaying a clear `Credit -₹X → Net ₹Y` indicator on attendees whose wallet credit will auto-apply on publish.
   - Build `<ReversePaymentDialog>` (`role="dialog"`, `aria-modal="true"`, `Escape` & backdrop close) confirming reversal of an `APPROVED` payment with amount summary, optional `140`-char reason input, stable UUID `idempotencyKey`, loading spinner, and inline `422` spent-credit error display.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-11` [UI & Route]: `<PlayerLedgerView>` & `/players/[playerId]` Organizer Page
 - **Target Files (2):**
