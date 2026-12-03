@@ -81,6 +81,7 @@ export const PublicShareDtoSchema = z.object({
   netDuePaise: z.number().int().nonnegative(),
   status: ShareStatusSchema,
   pendingClaim: PublicPendingClaimDtoSchema.nullable(),
+  lastRejectedReason: z.string().nullable().default(null),
 });
 
 export type PublicShareDto = z.infer<typeof PublicShareDtoSchema>;

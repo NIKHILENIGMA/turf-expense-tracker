@@ -166,6 +166,12 @@ export function PublicAttendeeList({
                       )}
                     </span>
                   </div>
+
+                  {share.lastRejectedReason && (
+                    <p className="text-xs font-medium text-rose-700">
+                      Last claim rejected: &ldquo;{share.lastRejectedReason}&rdquo;
+                    </p>
+                  )}
                 </div>
 
                 <div className="flex shrink-0 flex-col items-end gap-1.5">

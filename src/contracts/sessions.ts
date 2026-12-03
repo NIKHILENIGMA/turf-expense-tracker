@@ -146,6 +146,16 @@ export const ExpenseItemDtoSchema = z.object({
 
 export type ExpenseItemDto = z.infer<typeof ExpenseItemDtoSchema>;
 
+export const SessionPendingClaimDtoSchema = z.object({
+  id: z.uuid(),
+  amountPaise: z.number().int().positive(),
+  mode: z.enum(['UPI', 'CASH']),
+  note: z.string().nullable(),
+  claimedAt: z.iso.datetime(),
+});
+
+export type SessionPendingClaimDto = z.infer<typeof SessionPendingClaimDtoSchema>;
+
 export const SessionShareDtoSchema = z.object({
   id: z.uuid(),
   playerId: z.uuid(),
@@ -158,6 +168,8 @@ export const SessionShareDtoSchema = z.object({
   creditAppliedPaise: z.number().int().nonnegative(),
   paidPaise: z.number().int().nonnegative(),
   status: ShareStatusSchema,
+  pendingClaim: SessionPendingClaimDtoSchema.nullable(),
+  lastRejectedReason: z.string().nullable().default(null),
 });
 
 export type SessionShareDto = z.infer<typeof SessionShareDtoSchema>;
