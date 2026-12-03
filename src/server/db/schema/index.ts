@@ -1,4 +1,5 @@
 export * from './account';
+export * from './credit-transaction';
 export * from './expense-item';
 export * from './group';
 export * from './payment';
