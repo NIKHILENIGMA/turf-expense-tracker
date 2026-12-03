@@ -253,6 +253,16 @@ export function PayClaimSheet({
                 </p>
               </div>
 
+              {share.lastRejectedReason && !share.pendingClaim && (
+                <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-900">
+                  <AlertCircle className="mt-0.5 size-3.5 shrink-0 text-rose-600" />
+                  <p>
+                    <strong>Last claim rejected:</strong> &ldquo;{share.lastRejectedReason}&rdquo;.
+                    Please verify your transfer and submit again.
+                  </p>
+                </div>
+              )}
+
               {share.pendingClaim && (
                 <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
                   <Clock3 className="mt-0.5 size-3.5 shrink-0 text-amber-600" />

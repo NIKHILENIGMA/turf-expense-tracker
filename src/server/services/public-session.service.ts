@@ -1,5 +1,5 @@
 import 'server-only';
-import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNotNull, isNull } from 'drizzle-orm';
 import { CONFLICT, NOT_FOUND, UNPROCESSABLE_ENTITY } from '@/constants/errors';
 import type {
   CreatePublicClaimInput,
@@ -140,6 +140,7 @@ export interface PublicSessionStore {
   listExpenseItems(sessionId: string): Promise<PublicExpenseItemRecord[]>;
   listRedactedShares(sessionId: string): Promise<PublicShareRecord[]>;
   listPendingClaimsForShares(shareIds: readonly string[]): Promise<PendingClaimRecord[]>;
+  listLatestRejectedReasonsForShares?(shareIds: readonly string[]): Promise<Map<string, string>>;
   runClaimTransaction<T>(fn: (tx: PublicSessionClaimTxStore) => Promise<T>): Promise<T>;
 }
 
@@ -416,6 +417,40 @@ function createDrizzlePublicSessionStore(getDatabase: () => Database): PublicSes
       );
     },
 
+    async listLatestRejectedReasonsForShares(shareIds) {
+      const reasons = new Map<string, string>();
+      if (shareIds.length === 0) {
+        return reasons;
+      }
+
+      const rows = await getDatabase()
+        .select({
+          claimShareId: payments.claimShareId,
+          rejectedReason: payments.rejectedReason,
+        })
+        .from(payments)
+        .where(
+          and(
+            inArray(payments.claimShareId, [...shareIds]),
+            eq(payments.verificationStatus, 'REJECTED'),
+            isNotNull(payments.rejectedReason),
+          ),
+        )
+        .orderBy(desc(payments.createdAt));
+
+      for (const row of rows) {
+        if (!row.claimShareId || !row.rejectedReason || reasons.has(row.claimShareId)) {
+          continue;
+        }
+        const trimmed = row.rejectedReason.trim();
+        if (trimmed.length > 0) {
+          reasons.set(row.claimShareId, trimmed);
+        }
+      }
+
+      return reasons;
+    },
+
     async runClaimTransaction(fn) {
       return getDatabase().transaction(async (tx) => fn(createDrizzleClaimTxStore(tx)));
     },
@@ -460,9 +495,13 @@ export class PublicSessionService {
       this.store.listRedactedShares(header.id),
     ]);
 
-    const pendingClaims = await this.store.listPendingClaimsForShares(
-      shareRows.map((share) => share.id),
-    );
+    const shareIds = shareRows.map((share) => share.id);
+    const [pendingClaims, rejectedReasonByShareId] = await Promise.all([
+      this.store.listPendingClaimsForShares(shareIds),
+      this.store.listLatestRejectedReasonsForShares
+        ? this.store.listLatestRejectedReasonsForShares(shareIds)
+        : Promise.resolve(new Map<string, string>()),
+    ]);
     const pendingClaimByShareId = new Map<string, PublicPendingClaimDto>();
     for (const claim of pendingClaims) {
       pendingClaimByShareId.set(claim.claimShareId, {
@@ -501,6 +540,11 @@ export class PublicSessionService {
           hasPendingClaim: pendingClaim !== null,
         });
 
+        const lastRejectedReason =
+          status === 'UNPAID' || status === 'PARTIAL'
+            ? (rejectedReasonByShareId.get(share.id) ?? null)
+            : null;
+
         return {
           id: share.id,
           playerName: share.playerName,
@@ -513,6 +557,7 @@ export class PublicSessionService {
           netDuePaise,
           status,
           pendingClaim,
+          lastRejectedReason,
         };
       });
 

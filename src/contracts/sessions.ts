@@ -169,6 +169,7 @@ export const SessionShareDtoSchema = z.object({
   paidPaise: z.number().int().nonnegative(),
   status: ShareStatusSchema,
   pendingClaim: SessionPendingClaimDtoSchema.nullable(),
+  lastRejectedReason: z.string().nullable().default(null),
 });
 
 export type SessionShareDto = z.infer<typeof SessionShareDtoSchema>;

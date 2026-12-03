@@ -210,9 +210,15 @@ export function PublishedSessionBanner({ session }: PublishedSessionBannerProps)
       ) : null}
 
       <div className="space-y-2">
-        <div className="flex items-center justify-between text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
           <span className="font-medium text-foreground">
             Finalized Shares ({session.shares.length})
+            {recovery.remainingPaise > 0 && (
+              <span className="ml-1.5 font-normal text-rose-700">
+                · {recovery.unpaidCount + recovery.pendingCount} unsettled (
+                {formatInr(recovery.remainingPaise)} remaining)
+              </span>
+            )}
           </span>
           <span className="font-mono font-medium text-foreground">
             Shares sum = {formatInr(allocatedTotalPaise)}
@@ -253,28 +259,53 @@ export function PublishedSessionBanner({ session }: PublishedSessionBannerProps)
 
                     {!share.isOrganizer && (
                       <p className="text-xs text-muted-foreground">
-                        Share {formatInr(share.sharePaise)}
-                        {share.paidPaise > 0 && <> · Paid {formatInr(share.paidPaise)}</>}
-                        {share.creditAppliedPaise > 0 && (
-                          <> · Credit {formatInr(share.creditAppliedPaise)}</>
+                        {share.paidPaise + share.creditAppliedPaise > 0 ? (
+                          <>
+                            Paid{' '}
+                            <strong className="font-mono text-emerald-700">
+                              {formatInr(share.paidPaise + share.creditAppliedPaise)}
+                            </strong>{' '}
+                            of <span className="font-mono">{formatInr(share.sharePaise)}</span>
+                          </>
+                        ) : (
+                          <>
+                            Share <span className="font-mono">{formatInr(share.sharePaise)}</span>
+                          </>
                         )}
                         {netDuePaise > 0 && (
                           <>
                             {' '}
-                            · Due{' '}
-                            <strong className="font-mono text-foreground">
-                              {formatInr(netDuePaise)}
+                            ·{' '}
+                            <strong className="font-mono text-rose-700">
+                              {formatInr(netDuePaise)} unpaid
                             </strong>
                           </>
                         )}
                       </p>
                     )}
+
+                    {share.lastRejectedReason && (
+                      <p className="text-xs font-medium text-rose-700">
+                        Last claim rejected: &ldquo;{share.lastRejectedReason}&rdquo;
+                      </p>
+                    )}
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-2">
-                    <span className="font-mono text-sm font-semibold text-foreground">
-                      {formatInr(share.sharePaise)}
-                    </span>
+                  <div className="flex shrink-0 flex-col items-end gap-1.5">
+                    {netDuePaise > 0 ? (
+                      <div className="text-right">
+                        <span className="font-mono text-sm font-bold text-rose-700">
+                          {formatInr(netDuePaise)} due
+                        </span>
+                        <p className="font-mono text-[11px] text-muted-foreground">
+                          of {formatInr(share.sharePaise)}
+                        </p>
+                      </div>
+                    ) : (
+                      <span className="font-mono text-sm font-semibold text-emerald-700">
+                        {formatInr(share.sharePaise)}
+                      </span>
+                    )}
                     {canRecordDirect && (
                       <Button
                         type="button"

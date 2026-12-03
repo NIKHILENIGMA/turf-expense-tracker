@@ -1,5 +1,5 @@
 import 'server-only';
-import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
 import {
   INTERNAL_SERVER_ERROR,
   NOT_FOUND,
@@ -266,22 +266,42 @@ export class SessionService {
     }));
 
     const pendingClaimByShareId = new Map<string, SessionPendingClaimDto>();
+    const rejectedReasonByShareId = new Map<string, string>();
     if (shareRows.length > 0) {
       const shareIds = shareRows.map((share) => share.id);
-      const pendingRows = await this.db
-        .select({
-          id: payments.id,
-          claimShareId: payments.claimShareId,
-          amountPaise: payments.amountPaise,
-          mode: payments.mode,
-          note: payments.note,
-          claimedAt: payments.claimedAt,
-          createdAt: payments.createdAt,
-        })
-        .from(payments)
-        .where(
-          and(inArray(payments.claimShareId, shareIds), eq(payments.verificationStatus, 'PENDING')),
-        );
+      const [pendingRows, rejectedRows] = await Promise.all([
+        this.db
+          .select({
+            id: payments.id,
+            claimShareId: payments.claimShareId,
+            amountPaise: payments.amountPaise,
+            mode: payments.mode,
+            note: payments.note,
+            claimedAt: payments.claimedAt,
+            createdAt: payments.createdAt,
+          })
+          .from(payments)
+          .where(
+            and(
+              inArray(payments.claimShareId, shareIds),
+              eq(payments.verificationStatus, 'PENDING'),
+            ),
+          ),
+        this.db
+          .select({
+            claimShareId: payments.claimShareId,
+            rejectedReason: payments.rejectedReason,
+          })
+          .from(payments)
+          .where(
+            and(
+              inArray(payments.claimShareId, shareIds),
+              eq(payments.verificationStatus, 'REJECTED'),
+              isNotNull(payments.rejectedReason),
+            ),
+          )
+          .orderBy(desc(payments.createdAt)),
+      ]);
 
       for (const claim of pendingRows) {
         if (!claim.claimShareId) {
@@ -294,6 +314,20 @@ export class SessionService {
           note: claim.note,
           claimedAt: (claim.claimedAt ?? claim.createdAt).toISOString(),
         });
+      }
+
+      for (const row of rejectedRows) {
+        if (
+          !row.claimShareId ||
+          !row.rejectedReason ||
+          rejectedReasonByShareId.has(row.claimShareId)
+        ) {
+          continue;
+        }
+        const trimmed = row.rejectedReason.trim();
+        if (trimmed.length > 0) {
+          rejectedReasonByShareId.set(row.claimShareId, trimmed);
+        }
       }
     }
 
@@ -310,6 +344,10 @@ export class SessionService {
       paidPaise: share.paidPaise,
       status: share.status,
       pendingClaim: pendingClaimByShareId.get(share.id) ?? null,
+      lastRejectedReason:
+        share.status === 'UNPAID' || share.status === 'PARTIAL'
+          ? (rejectedReasonByShareId.get(share.id) ?? null)
+          : null,
     }));
 
     return {
