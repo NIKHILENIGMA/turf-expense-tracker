@@ -225,7 +225,7 @@ Adds the append-only `credit_transactions` table (and `credit_transaction_reason
 |---|---|---|---|
 | `TASK-01` | Data Layer | `credit_transactions` Drizzle Schema & Enums | `COMPLETED` |
 | `TASK-02` | Data Layer | Generate & Apply `credit_transactions` SQL Migration | `COMPLETED` |
-| `TASK-03` | Pure Domain | Hybrid FIFO Ordering, Credit Application & Reversal Planner (`allocation.ts`) + Tests | `TO_DO` |
+| `TASK-03` | Pure Domain | Hybrid FIFO Ordering, Credit Application & Reversal Planner (`allocation.ts`) + Tests | `COMPLETED` |
 | `TASK-04` | Contracts | Player Ledger, Reversal & Credit-Aware Split Preview Zod v4 Contracts | `TO_DO` |
 | `TASK-05` | Contract Tests | Unit Tests for Ledger, Reversal & Split Credit Contracts | `TO_DO` |
 | `TASK-06` | Domain Service | Auto-Apply Credit Wallet in `SessionSplitService` (`previewSplit` & `publishSession`) + Tests | `TO_DO` |
@@ -266,7 +266,7 @@ Adds the append-only `credit_transactions` table (and `credit_transaction_reason
   - `planPaymentReversal({ paymentAmountPaise, currentCreditBalancePaise, allocations, affectedShares })`: enforces the spent-credit guard (`currentCreditBalancePaise >= surplusPaise`, throwing `ReversalError` with code `'CREDIT_ALREADY_SPENT'` when violated) and computes exact per-share `newPaidPaise`, recomputed `nextStatus`, `reopenedSessionIds`, and `creditDeltaPaise = -surplusPaise`.
   - Add unit + `fast-check` property tests in `tests/unit/allocation.test.ts` proving multi-session FIFO clearance, hybrid priority ordering, credit auto-application invariants, and `allocate -> reverse` round-trip restoration.
 - **Verification Command:** `pnpm test tests/unit/allocation.test.ts && pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-04` [Contracts]: Player Ledger, Reversal & Credit-Aware Split Preview Zod v4 Contracts
 - **Target Files (3):**
