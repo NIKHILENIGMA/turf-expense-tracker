@@ -256,7 +256,7 @@ All endpoints require organizer authentication (`requireOrganizer()`), validate 
 | `TASK-08` | API Routes | Payment `approve` & `reject` `POST` Route Handlers | `COMPLETED` |
 | `TASK-09` | Client Hooks | Verification Queue Query (30s Polling) & Payment Action Mutations | `COMPLETED` |
 | `TASK-10` | UI Components | `<RecordPaymentDialog>` & `<ClaimReviewActions>` Organizer Controls | `COMPLETED` |
-| `TASK-11` | UI & Route | `<VerificationQueueList>`, `/groups/[groupId]/queue` Page & Group Badge Link | `TO_DO` |
+| `TASK-11` | UI & Route | `<VerificationQueueList>`, `/groups/[groupId]/queue` Page & Group Badge Link | `COMPLETED` |
 | `TASK-12` | UI Components | Inline Claim Verification & Record Payment Actions in `<PublishedSessionBanner>` | `TO_DO` |
 | `TASK-13` | Verification & Smoke | End-to-End `FEAT-04` Smoke Test Suite & Full Build Verification | `TO_DO` |
 
@@ -362,7 +362,7 @@ All endpoints require organizer authentication (`requireOrganizer()`), validate 
   - Build `/groups/[groupId]/queue/page.tsx` mounting `<VerificationQueueList groupId={groupId} />` with breadcrumb navigation back to `/groups/[groupId]`.
   - Update `/groups/[groupId]/page.tsx` to display a prominent **Verification Queue** callout/button with a live pending-claims count badge (`useGroupQueueQuery(groupId)`) linking to `/groups/[groupId]/queue`.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-12` [UI Components]: Inline Claim Verification & Record Payment Actions in `<PublishedSessionBanner>`
 - **Target Files (1):**

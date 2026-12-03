@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   Calendar,
   ChevronRight,
+  ClipboardCheck,
   Clock,
   Loader2,
   Plus,
@@ -20,6 +21,7 @@ import { CreateSessionInputSchema, type SessionStatusDto } from '@/contracts/ses
 import { formatInr } from '@/domain/money';
 import { isApiClientError } from '@/lib/api-client';
 import { useGroupsQuery } from '@/lib/queries/groups';
+import { useGroupQueueQuery } from '@/lib/queries/payments';
 import { useCreateSessionMutation, useGroupSessionsQuery } from '@/lib/queries/sessions';
 
 function getTodayIstDate(): string {
@@ -63,6 +65,7 @@ export default function GroupDetailPage() {
 
   const groupsQuery = useGroupsQuery();
   const sessionsQuery = useGroupSessionsQuery(groupId);
+  const queueQuery = useGroupQueueQuery(groupId);
   const createSession = useCreateSessionMutation(groupId);
 
   const titleId = useId();
@@ -139,6 +142,44 @@ export default function GroupDetailPage() {
           ) : null}
         </div>
       </div>
+
+      <Link
+        href={`/groups/${groupId}/queue`}
+        className="group flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3.5 shadow-xs transition-colors hover:border-foreground/25 hover:bg-accent/40"
+      >
+        <div className="flex items-center gap-3">
+          <div
+            className={
+              (queueQuery.data?.pendingCount ?? 0) > 0
+                ? 'flex size-9 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-800'
+                : 'flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground'
+            }
+          >
+            <ClipboardCheck className="size-4" />
+          </div>
+          <div>
+            <p className="text-sm font-semibold text-foreground">Verification Queue</p>
+            <p className="text-xs text-muted-foreground">
+              {(queueQuery.data?.pendingCount ?? 0) > 0
+                ? `${queueQuery.data?.pendingCount} pending ${queueQuery.data?.pendingCount === 1 ? 'claim' : 'claims'} (${formatInr(queueQuery.data?.totalClaimedPaise ?? 0)}) awaiting approval`
+                : 'Review and approve player payment claims'}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-2">
+          <span
+            className={
+              (queueQuery.data?.pendingCount ?? 0) > 0
+                ? 'rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-900'
+                : 'rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground'
+            }
+          >
+            {queueQuery.isLoading ? '…' : `${queueQuery.data?.pendingCount ?? 0} pending`}
+          </span>
+          <ChevronRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
+        </div>
+      </Link>
 
       <section className="space-y-4">
         <div className="flex items-center justify-between gap-2">
