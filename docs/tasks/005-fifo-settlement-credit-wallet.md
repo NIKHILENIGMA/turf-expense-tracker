@@ -226,7 +226,7 @@ Adds the append-only `credit_transactions` table (and `credit_transaction_reason
 | `TASK-01` | Data Layer | `credit_transactions` Drizzle Schema & Enums | `COMPLETED` |
 | `TASK-02` | Data Layer | Generate & Apply `credit_transactions` SQL Migration | `COMPLETED` |
 | `TASK-03` | Pure Domain | Hybrid FIFO Ordering, Credit Application & Reversal Planner (`allocation.ts`) + Tests | `COMPLETED` |
-| `TASK-04` | Contracts | Player Ledger, Reversal & Credit-Aware Split Preview Zod v4 Contracts | `TO_DO` |
+| `TASK-04` | Contracts | Player Ledger, Reversal & Credit-Aware Split Preview Zod v4 Contracts | `COMPLETED` |
 | `TASK-05` | Contract Tests | Unit Tests for Ledger, Reversal & Split Credit Contracts | `TO_DO` |
 | `TASK-06` | Domain Service | Auto-Apply Credit Wallet in `SessionSplitService` (`previewSplit` & `publishSession`) + Tests | `TO_DO` |
 | `TASK-07` | Domain Service | Cross-Session Hybrid FIFO, Credit Surplus, `reversePayment` & `getPlayerLedger` in `PaymentLedgerService` | `TO_DO` |
@@ -278,7 +278,7 @@ Adds the append-only `credit_transactions` table (and `credit_transaction_reason
   - Extend `src/contracts/payments.ts` with `ReversePaymentInputSchema`, `ReversePaymentResultDtoSchema`, and multi-session/credit fields (`affectedSessionIds`, `settledSessionIds`, `newCreditBalancePaise`, all with `.default(...)`) on `ApprovePaymentResultDtoSchema` & `RecordPaymentResultDtoSchema`.
   - Extend `SplitPreviewShareDtoSchema` in `src/contracts/split.ts` with `creditAvailablePaise`, `creditAppliedPaise`, and `netDuePaise` (all `.default(0)`).
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-05` [Contract Tests]: Unit Tests for Ledger, Reversal & Split Credit Contracts
 - **Target Files (2):**
