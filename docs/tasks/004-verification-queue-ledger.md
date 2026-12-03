@@ -254,7 +254,7 @@ All endpoints require organizer authentication (`requireOrganizer()`), validate 
 | `TASK-06` | Domain Service | Class-Based `PaymentLedgerService` & Service Unit Tests | `COMPLETED` |
 | `TASK-07` | API Routes | Group Queue `GET` & Direct Player Payment `POST` Route Handlers | `COMPLETED` |
 | `TASK-08` | API Routes | Payment `approve` & `reject` `POST` Route Handlers | `COMPLETED` |
-| `TASK-09` | Client Hooks | Verification Queue Query (30s Polling) & Payment Action Mutations | `TO_DO` |
+| `TASK-09` | Client Hooks | Verification Queue Query (30s Polling) & Payment Action Mutations | `COMPLETED` |
 | `TASK-10` | UI Components | `<RecordPaymentDialog>` & `<ClaimReviewActions>` Organizer Controls | `TO_DO` |
 | `TASK-11` | UI & Route | `<VerificationQueueList>`, `/groups/[groupId]/queue` Page & Group Badge Link | `TO_DO` |
 | `TASK-12` | UI Components | Inline Claim Verification & Record Payment Actions in `<PublishedSessionBanner>` | `TO_DO` |
@@ -340,7 +340,7 @@ All endpoints require organizer authentication (`requireOrganizer()`), validate 
   1. `src/lib/queries/payments.ts`
 - **Description:** Implement typed TanStack Query hooks in `src/lib/queries/payments.ts`: `QUEUE_POLL_INTERVAL_MS = 30_000`, `paymentQueryKeys` (`all`, `queue(groupId)`), `useGroupQueueQuery(groupId)` fetching `GET /api/v1/groups/${groupId}/queue` validated with `VerificationQueueDtoSchema` (`refetchInterval: 30_000`, `refetchIntervalInBackground: false`, `refetchOnWindowFocus: true`), `useApprovePaymentMutation()`, `useRejectPaymentMutation()`, and `useRecordPaymentMutation()` validating responses with their respective Zod schemas and invalidating both `paymentQueryKeys.all` and `sessionQueryKeys.all` on success.
 - **Verification Command:** `pnpm typecheck && pnpm lint`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ### `TASK-10` [UI Components]: `<RecordPaymentDialog>` & `<ClaimReviewActions>` Organizer Controls
 - **Target Files (2):**
