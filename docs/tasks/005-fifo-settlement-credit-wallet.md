@@ -2,10 +2,10 @@
 
 - **Feature ID:** `FEAT-05`
 - **Phase / Priority:** `Phase 1: MVP Core / P0` *(Final P0 MVP Slice)*
-- **Status:** `In Progress` *(`implement` sets `In Progress` when TASK-01 starts and `Completed` when all microtasks are `COMPLETED`)*
+- **Status:** `Completed` *(`implement` sets `In Progress` when TASK-01 starts and `Completed` when all microtasks are `COMPLETED`)*
 - **Derived From:** [`docs/PRD.md`](../PRD.md), [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md)
 - **Started:** `2026-12-03`
-- **Completed:** `—`
+- **Completed:** `2026-12-03`
 
 ---
 
@@ -235,7 +235,7 @@ Adds the append-only `credit_transactions` table (and `credit_transaction_reason
 | `TASK-10` | UI Components | Projected Credit Deduction in `<SplitPreviewCard>` & `<ReversePaymentDialog>` | `COMPLETED` |
 | `TASK-11` | UI & Route | `<PlayerLedgerView>` & `/players/[playerId]` Organizer Page | `COMPLETED` |
 | `TASK-12` | UI Navigation | Link `<PlayerRoster>` & `<PublishedSessionBanner>` to `/players/[playerId]` | `COMPLETED` |
-| `TASK-13` | Verification & Smoke | End-to-End `FEAT-05` FIFO, Credit Wallet & Reversal Smoke Suite + Build Verification | `TO_DO` |
+| `TASK-13` | Verification & Smoke | End-to-End `FEAT-05` FIFO, Credit Wallet & Reversal Smoke Suite + Build Verification | `COMPLETED` |
 
 ---
 
@@ -360,16 +360,20 @@ Adds the append-only `credit_transactions` table (and `credit_transaction_reason
   1. `tests/unit/fifo-credit-wallet-smoke.test.ts`
 - **Description:** Write an end-to-end `FEAT-05` smoke test suite proving all P0 financial invariants across `SessionSplitService` and `PaymentLedgerService`: (1) player owes `₹200` on Session A (older) + `₹200` on Session B (newer); (2) a `₹500` lump-sum payment settles **both** Session A and Session B FIFO and credits `₹100` `SURPLUS` to the player's wallet (`creditBalancePaise = 10_000`); (3) attempting to reverse that `₹500` payment *after* publishing Session C (`₹250` share, which auto-applies `₹100` credit via `APPLIED` row and leaves `netDuePaise = ₹150`, `creditBalancePaise = 0`) is blocked with `422` (`CREDIT_ALREADY_SPENT`); (4) paying & approving `₹150` on Session C settles Session C, and reversing Session C's `₹150` payment inserts a compensating `REVERSAL` row, restores `netDuePaise = ₹150`, and reopens Session C from `SETTLED` to `PUBLISHED` while preserving `Σ(credit_transactions.delta_paise) === credit_balance_paise >= 0`. Run full workspace verification (`typecheck`, `lint`, `test`, `build`).
 - **Verification Command:** `pnpm typecheck && pnpm lint && pnpm test && pnpm build`
-- **Status:** `TO_DO`
+- **Status:** `COMPLETED`
 
 ---
 
 ## 6. Where We Ended & Continuity Notes
-*(To be filled out by the implementation agent once all microtasks are complete)*
 
-- **Final Status:** `—`
+- **Final Status:** `Completed` (`2026-12-03`) — all `13/13` microtasks verified (`pnpm typecheck`, `pnpm lint` 130 files, `pnpm test` 19/19 files / 135/135 tests, `pnpm build` 15/15 routes).
 - **Files Modified / Created:**
-  - `—`
+  - Data Layer: `src/server/db/schema/credit-transaction.ts`, `src/server/db/schema/index.ts`, `drizzle/0004_add_credit_transactions.sql`, `drizzle/meta/_journal.json`, `drizzle/meta/0004_snapshot.json`
+  - Pure Domain & Tests: `src/domain/allocation.ts`, `tests/unit/allocation.test.ts`
+  - Contracts & Tests: `src/contracts/ledger.ts`, `src/contracts/payments.ts`, `src/contracts/split.ts`, `tests/unit/ledger-contracts.test.ts`, `tests/unit/split-contracts.test.ts`
+  - Services & Tests: `src/server/services/session-split.service.ts`, `src/server/services/payment-ledger.service.ts`, `tests/unit/session-split-credit.test.ts`, `tests/unit/payment-ledger.service.test.ts`, `tests/unit/fifo-credit-wallet-smoke.test.ts`
+  - API Routes: `src/app/api/v1/payments/[paymentId]/reverse/route.ts`, `src/app/api/v1/players/[playerId]/ledger/route.ts`
+  - Client Queries & UI: `src/lib/queries/payments.ts`, `src/lib/queries/sessions.ts`, `src/components/organizer/split-preview-card.tsx`, `src/components/organizer/reverse-payment-dialog.tsx`, `src/components/organizer/player-ledger-view.tsx`, `src/app/(organizer)/players/[playerId]/page.tsx`, `src/components/organizer/player-roster.tsx`, `src/components/organizer/published-session-banner.tsx`
 - **Known Limitations / Deferred to Future Slices:**
   - Completing Slice `005` finishes all **5 P0 MVP features (`FEAT-01`–`FEAT-05`)**.
   - Multi-beneficiary "Paying for Friends" (`FEAT-06`), 1-tap WhatsApp reminders (`FEAT-07`), public cross-session player dues (`FEAT-08`), and one-time guest players (`FEAT-09`) belong to **Phase 2: P1 Fast-Follow**.
