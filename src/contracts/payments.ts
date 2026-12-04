@@ -75,6 +75,9 @@ export const ApprovePaymentResultDtoSchema = z.object({
   allocatedSharePaise: z.number().int().nonnegative(),
   surplusPaise: z.number().int().nonnegative(),
   allocations: z.array(PaymentAllocationDtoSchema),
+  affectedSessionIds: z.array(z.uuid()).optional(),
+  settledSessionIds: z.array(z.uuid()).optional(),
+  newCreditBalancePaise: z.number().int().nonnegative().optional(),
   alreadyProcessed: z.boolean(),
 });
 
@@ -107,10 +110,35 @@ export const RecordPaymentResultDtoSchema = z.object({
   affectedSessionId: z.uuid().nullable(),
   affectedSessionStatus: SessionStatusSchema.nullable(),
   allocations: z.array(PaymentAllocationDtoSchema),
+  affectedSessionIds: z.array(z.uuid()).optional(),
+  settledSessionIds: z.array(z.uuid()).optional(),
+  newCreditBalancePaise: z.number().int().nonnegative().optional(),
   created: z.boolean(),
 });
 
 export type RecordPaymentResultDto = z.infer<typeof RecordPaymentResultDtoSchema>;
+
+export const ReversePaymentInputSchema = z.object({
+  reason: optionalTrimmedText(MAX_REJECTION_REASON_LENGTH, 'Reversal reason'),
+  idempotencyKey: z.uuid('Invalid idempotency key'),
+});
+
+export type ReversePaymentInput = z.infer<typeof ReversePaymentInputSchema>;
+
+export const ReversePaymentResultDtoSchema = z.object({
+  reversalPaymentId: z.uuid(),
+  reversedPaymentId: z.uuid(),
+  groupId: z.uuid(),
+  payerPlayerId: z.uuid(),
+  amountPaise: z.number().int().positive(),
+  revertedSharePaise: z.number().int().nonnegative(),
+  reversedSurplusPaise: z.number().int().nonnegative(),
+  newCreditBalancePaise: z.number().int().nonnegative(),
+  reopenedSessionIds: z.array(z.uuid()),
+  alreadyReversed: z.boolean(),
+});
+
+export type ReversePaymentResultDto = z.infer<typeof ReversePaymentResultDtoSchema>;
 
 export const VerificationQueueItemDtoSchema = z.object({
   paymentId: z.uuid(),

@@ -50,6 +50,9 @@ export const SplitPreviewShareDtoSchema = z.object({
   weightBp: z.number().int().nonnegative(),
   customPaise: z.number().int().positive().nullable(),
   sharePaise: z.number().int().nonnegative(),
+  creditAvailablePaise: z.number().int().nonnegative().optional(),
+  creditAppliedPaise: z.number().int().nonnegative().optional(),
+  netDuePaise: z.number().int().nonnegative().optional(),
   resultingStatus: ShareStatusSchema,
 });
 

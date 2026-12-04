@@ -13,6 +13,7 @@ import { useId, useMemo, useState } from 'react';
 import type { DraftAttendeeRow } from '@/components/organizer/attendee-picker';
 import { Button } from '@/components/ui/button';
 import type { PlayerDto, PlayerTierDto } from '@/contracts/players';
+import { computeCreditApplication } from '@/domain/allocation';
 import { formatInr, rupeesToPaise } from '@/domain/money';
 import {
   calculateWeightedSplit,
@@ -119,10 +120,18 @@ export function SplitPreviewCard({
     return evaluation.result.shares
       .map((share) => {
         const player = playerMap.get(share.playerId);
+        const isOrganizer = player?.isOrganizer ?? false;
+        const credit = computeCreditApplication({
+          availableCreditPaise: player?.creditBalancePaise ?? 0,
+          sharePaise: share.sharePaise,
+          isOrganizer,
+        });
         return {
           ...share,
           playerName: player?.name ?? 'Player',
-          isOrganizer: player?.isOrganizer ?? false,
+          isOrganizer,
+          creditAppliedPaise: credit.creditAppliedPaise,
+          netDuePaise: credit.netDuePaise,
         };
       })
       .sort((a, b) => {
@@ -197,13 +206,27 @@ export function SplitPreviewCard({
                         <ShieldCheck className="size-3" />
                         Self · Settled
                       </span>
+                    ) : share.creditAppliedPaise > 0 ? (
+                      <span className="rounded-md bg-emerald-100 px-1.5 py-0.5 font-mono text-[11px] font-medium text-emerald-800">
+                        Credit -{formatInr(share.creditAppliedPaise)} →{' '}
+                        {share.netDuePaise === 0
+                          ? 'Settled'
+                          : `Net ${formatInr(share.netDuePaise)}`}
+                      </span>
                     ) : null}
                   </div>
                 </div>
 
-                <span className="shrink-0 font-mono text-sm font-semibold text-foreground">
-                  {formatInr(share.sharePaise)}
-                </span>
+                <div className="shrink-0 text-right">
+                  <span className="font-mono text-sm font-semibold text-foreground">
+                    {formatInr(share.sharePaise)}
+                  </span>
+                  {share.creditAppliedPaise > 0 && (
+                    <p className="font-mono text-[11px] font-medium text-emerald-700">
+                      Net {formatInr(share.netDuePaise)}
+                    </p>
+                  )}
+                </div>
               </div>
             ))}
           </div>

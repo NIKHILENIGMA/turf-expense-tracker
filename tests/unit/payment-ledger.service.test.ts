@@ -2,11 +2,13 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
 
+import { PlayerLedgerDtoSchema } from '@/contracts/ledger';
 import {
   ApprovePaymentResultDtoSchema,
   type PaymentAllocationDto,
   RecordPaymentResultDtoSchema,
   RejectPaymentResultDtoSchema,
+  ReversePaymentResultDtoSchema,
   VerificationQueueDtoSchema,
 } from '@/contracts/payments';
 import {
@@ -16,6 +18,7 @@ import {
   PaymentLedgerService,
   type PaymentLedgerStore,
   type PaymentLedgerTxStore,
+  type PlayerLedgerRawData,
   type QueueClaimRowRecord,
   type ShareWithSessionRecord,
 } from '@/server/services/payment-ledger.service';
@@ -45,6 +48,15 @@ type LedgerFixture = {
   allocations?: Map<string, PaymentAllocationDto[]>;
   allSessionSharesSettled?: boolean;
   settledSessionIds?: string[];
+  reopenedSessionIds?: string[];
+  creditBalanceByPlayer?: Map<string, number>;
+  creditTxs?: Array<{
+    playerId: string;
+    deltaPaise: number;
+    reason: string;
+    paymentId: string | null;
+  }>;
+  ledgerData?: PlayerLedgerRawData | null;
 };
 
 function createStubStore(fixture: LedgerFixture): PaymentLedgerStore {
@@ -57,6 +69,9 @@ function createStubStore(fixture: LedgerFixture): PaymentLedgerStore {
   const sharesMap = fixture.shares ?? new Map<string, ShareWithSessionRecord>();
   const allocationsMap = fixture.allocations ?? new Map<string, PaymentAllocationDto[]>();
   const settledSessionIds = fixture.settledSessionIds ?? [];
+  const reopenedSessionIds = fixture.reopenedSessionIds ?? [];
+  const creditBalanceByPlayer = fixture.creditBalanceByPlayer ?? new Map<string, number>();
+  const creditTxs = fixture.creditTxs ?? [];
   let allocSeq = 0;
 
   const txStore: PaymentLedgerTxStore = {
@@ -75,7 +90,74 @@ function createStubStore(fixture: LedgerFixture): PaymentLedgerStore {
     },
     async lockOwnedPlayerForUpdate(userId, playerId) {
       if (userId !== ownerUserId) return null;
-      return playersMap.get(playerId) ?? null;
+      const p = playersMap.get(playerId);
+      if (!p) return null;
+      return {
+        ...p,
+        creditBalancePaise: creditBalanceByPlayer.get(playerId) ?? p.creditBalancePaise ?? 0,
+      };
+    },
+    async getPlayerCreditBalance(playerId) {
+      return (
+        creditBalanceByPlayer.get(playerId) ?? playersMap.get(playerId)?.creditBalancePaise ?? 0
+      );
+    },
+    async listOpenSharesForPlayerInGroup(playerId) {
+      return [...sharesMap.values()].filter(
+        (share) =>
+          share.playerId === playerId &&
+          share.sessionStatus === 'PUBLISHED' &&
+          !share.isOrganizer &&
+          share.status !== 'SETTLED',
+      );
+    },
+    async updatePaymentReversed(paymentId) {
+      const existing = paymentsMap.get(paymentId);
+      if (existing) existing.verificationStatus = 'REVERSED';
+    },
+    async findReversalForPayment(reversedPaymentId) {
+      for (const p of paymentsMap.values()) {
+        if (p.source === 'REVERSAL' && p.reversesPaymentId === reversedPaymentId) return p;
+      }
+      return null;
+    },
+    async insertReversalPayment(values) {
+      const reversalId = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+      const created: OwnedPaymentRecord = {
+        id: reversalId,
+        groupId: values.groupId,
+        payerPlayerId: values.payerPlayerId,
+        claimShareId: null,
+        amountPaise: values.amountPaise,
+        mode: values.mode,
+        source: 'REVERSAL',
+        verificationStatus: 'APPROVED',
+        receivedAt: values.receivedAt,
+        approvedAt: values.approvedAt,
+        rejectedReason: null,
+        reversesPaymentId: values.reversesPaymentId,
+        note: values.note,
+        idempotencyKey: values.idempotencyKey,
+      };
+      paymentsMap.set(reversalId, created);
+      return created;
+    },
+    async insertCreditTransaction(values) {
+      creditTxs.push({
+        playerId: values.playerId,
+        deltaPaise: values.deltaPaise,
+        reason: values.reason,
+        paymentId: values.paymentId,
+      });
+    },
+    async updatePlayerCreditBalance(playerId, newCreditBalancePaise) {
+      creditBalanceByPlayer.set(playerId, newCreditBalancePaise);
+    },
+    async markSessionPublished(sessionId) {
+      reopenedSessionIds.push(sessionId);
+      for (const share of sharesMap.values()) {
+        if (share.sessionId === sessionId) share.sessionStatus = 'PUBLISHED';
+      }
     },
     async findShareWithSessionById(shareId) {
       return sharesMap.get(shareId) ?? null;
@@ -206,6 +288,10 @@ function createStubStore(fixture: LedgerFixture): PaymentLedgerStore {
     },
     async listPendingGroupClaims() {
       return queueRows;
+    },
+    async loadPlayerLedger(userId) {
+      if (userId !== ownerUserId) return null;
+      return fixture.ledgerData ?? null;
     },
     async runTransaction(fn) {
       return fn(txStore);
@@ -556,5 +642,294 @@ describe('PaymentLedgerService.recordDirectPayment', () => {
         idempotencyKey: IDEMPOTENCY_KEY,
       }),
     ).rejects.toMatchObject({ code: 'CONFLICT', statusCode: 409 });
+  });
+});
+
+describe('PaymentLedgerService FEAT-05: Hybrid FIFO, Credit Surplus, Reversals & Player Ledger', () => {
+  const SESSION_B_ID = '22222222-2222-4222-8222-222222222229';
+  const SHARE_B_ID = '55555555-5555-4555-8555-555555555559';
+
+  it('clears multiple open sessions FIFO on lump-sum direct payment and deposits surplus into credit wallet', async () => {
+    const creditBalanceByPlayer = new Map([[PLAYER_ID, 0]]);
+    const creditTxs: NonNullable<LedgerFixture['creditTxs']> = [];
+    const settledSessionIds: string[] = [];
+
+    const service = createService({
+      players: new Map([[PLAYER_ID, { id: PLAYER_ID, groupId: GROUP_ID, isOrganizer: false }]]),
+      shares: new Map([
+        [
+          SHARE_B_ID,
+          {
+            id: SHARE_B_ID,
+            sessionId: SESSION_B_ID,
+            sessionStatus: 'PUBLISHED',
+            sessionDate: '2026-12-06',
+            createdAt: new Date('2026-12-06T07:00:00.000Z'),
+            playerId: PLAYER_ID,
+            sharePaise: 20_000,
+            creditAppliedPaise: 0,
+            paidPaise: 0,
+            status: 'UNPAID',
+            isOrganizer: false,
+          },
+        ],
+        [
+          SHARE_ID,
+          {
+            id: SHARE_ID,
+            sessionId: SESSION_ID,
+            sessionStatus: 'PUBLISHED',
+            sessionDate: '2026-11-29',
+            createdAt: new Date('2026-11-29T07:00:00.000Z'),
+            playerId: PLAYER_ID,
+            sharePaise: 20_000,
+            creditAppliedPaise: 0,
+            paidPaise: 0,
+            status: 'UNPAID',
+            isOrganizer: false,
+          },
+        ],
+      ]),
+      creditBalanceByPlayer,
+      creditTxs,
+      settledSessionIds,
+    });
+
+    const result = await service.recordDirectPayment(USER_ID, PLAYER_ID, {
+      amountPaise: 50_000,
+      mode: 'UPI',
+      sessionShareId: null,
+      note: 'Lump sum',
+      idempotencyKey: IDEMPOTENCY_KEY,
+    });
+
+    expect(result.allocatedSharePaise).toBe(40_000);
+    expect(result.surplusPaise).toBe(10_000);
+    expect(result.newCreditBalancePaise).toBe(10_000);
+    expect(result.affectedSessionIds).toEqual([SESSION_ID, SESSION_B_ID]);
+    expect(settledSessionIds).toEqual([SESSION_ID, SESSION_B_ID]);
+    expect(creditBalanceByPlayer.get(PLAYER_ID)).toBe(10_000);
+    expect(creditTxs).toEqual([
+      { playerId: PLAYER_ID, deltaPaise: 10_000, reason: 'SURPLUS', paymentId: PAYMENT_ID },
+    ]);
+  });
+
+  it('reverses an approved payment, deducts surplus credit, reopens settled session, and blocks when credit already spent', async () => {
+    const creditBalanceByPlayer = new Map([[PLAYER_ID, 10_000]]);
+    const creditTxs: NonNullable<LedgerFixture['creditTxs']> = [];
+    const reopenedSessionIds: string[] = [];
+
+    const service = createService({
+      payments: new Map([
+        [
+          PAYMENT_ID,
+          {
+            id: PAYMENT_ID,
+            groupId: GROUP_ID,
+            payerPlayerId: PLAYER_ID,
+            claimShareId: SHARE_ID,
+            amountPaise: 30_000,
+            mode: 'UPI',
+            source: 'CLAIM',
+            verificationStatus: 'APPROVED',
+            receivedAt: CLAIMED_AT,
+            approvedAt: FIXED_NOW,
+            rejectedReason: null,
+            reversesPaymentId: null,
+            note: null,
+            idempotencyKey: null,
+          },
+        ],
+      ]),
+      allocations: new Map([
+        [
+          PAYMENT_ID,
+          [
+            {
+              id: ALLOC_ID_1,
+              sessionShareId: SHARE_ID,
+              beneficiaryPlayerId: PLAYER_ID,
+              allocatedPaise: 20_000,
+              kind: 'SHARE',
+            },
+            {
+              id: ALLOC_ID_2,
+              sessionShareId: null,
+              beneficiaryPlayerId: PLAYER_ID,
+              allocatedPaise: 10_000,
+              kind: 'CREDIT',
+            },
+          ],
+        ],
+      ]),
+      shares: new Map([
+        [
+          SHARE_ID,
+          {
+            id: SHARE_ID,
+            sessionId: SESSION_ID,
+            sessionStatus: 'SETTLED',
+            playerId: PLAYER_ID,
+            sharePaise: 20_000,
+            creditAppliedPaise: 0,
+            paidPaise: 20_000,
+            status: 'SETTLED',
+            isOrganizer: false,
+          },
+        ],
+      ]),
+      creditBalanceByPlayer,
+      creditTxs,
+      reopenedSessionIds,
+    });
+
+    const reversed = ReversePaymentResultDtoSchema.parse(
+      await service.reversePayment(USER_ID, PAYMENT_ID, {
+        reason: 'Wrong player approved',
+        idempotencyKey: IDEMPOTENCY_KEY,
+      }),
+    );
+    expect(reversed.alreadyReversed).toBe(false);
+    expect(reversed.revertedSharePaise).toBe(20_000);
+    expect(reversed.reversedSurplusPaise).toBe(10_000);
+    expect(reversed.newCreditBalancePaise).toBe(0);
+    expect(reversed.reopenedSessionIds).toEqual([SESSION_ID]);
+    expect(creditTxs[0]).toMatchObject({ deltaPaise: -10_000, reason: 'REVERSAL' });
+
+    // Idempotent retry with same idempotencyKey
+    const replay = await service.reversePayment(USER_ID, PAYMENT_ID, {
+      reason: 'Wrong player approved',
+      idempotencyKey: IDEMPOTENCY_KEY,
+    });
+    expect(replay.alreadyReversed).toBe(true);
+
+    // Spent-credit guard blocks reversal with 422
+    const spentService = createService({
+      payments: new Map([
+        [
+          PAYMENT_ID,
+          {
+            id: PAYMENT_ID,
+            groupId: GROUP_ID,
+            payerPlayerId: PLAYER_ID,
+            claimShareId: SHARE_ID,
+            amountPaise: 30_000,
+            mode: 'UPI',
+            source: 'ORGANIZER',
+            verificationStatus: 'APPROVED',
+            receivedAt: CLAIMED_AT,
+            approvedAt: FIXED_NOW,
+            rejectedReason: null,
+            reversesPaymentId: null,
+            note: null,
+            idempotencyKey: null,
+          },
+        ],
+      ]),
+      allocations: new Map([
+        [
+          PAYMENT_ID,
+          [
+            {
+              id: ALLOC_ID_1,
+              sessionShareId: null,
+              beneficiaryPlayerId: PLAYER_ID,
+              allocatedPaise: 10_000,
+              kind: 'CREDIT',
+            },
+          ],
+        ],
+      ]),
+      creditBalanceByPlayer: new Map([[PLAYER_ID, 2_000]]),
+    });
+
+    await expect(
+      spentService.reversePayment(USER_ID, PAYMENT_ID, {
+        reason: null,
+        idempotencyKey: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+      }),
+    ).rejects.toMatchObject({ code: 'UNPROCESSABLE_ENTITY', statusCode: 422 });
+  });
+
+  it('assembles PlayerLedgerDto with accurate summary totals and canReverse flags', async () => {
+    const service = createService({
+      ledgerData: {
+        player: {
+          id: PLAYER_ID,
+          groupId: GROUP_ID,
+          groupName: 'Indiranagar FC',
+          name: 'Aarav',
+          phone: '9876543210',
+          defaultTier: 'FULL',
+          isOrganizer: false,
+          creditBalancePaise: 5_000,
+        },
+        shares: [
+          {
+            shareId: SHARE_ID,
+            sessionId: SESSION_ID,
+            sessionTitle: 'Sunday Turf',
+            sessionDate: '2026-12-06',
+            sessionStatus: 'PUBLISHED',
+            tier: 'FULL',
+            sharePaise: 25_000,
+            creditAppliedPaise: 5_000,
+            paidPaise: 10_000,
+            status: 'PARTIAL',
+          },
+        ],
+        payments: [
+          {
+            id: PAYMENT_ID,
+            amountPaise: 15_000,
+            mode: 'UPI',
+            source: 'ORGANIZER',
+            verificationStatus: 'APPROVED',
+            receivedAt: FIXED_NOW.toISOString(),
+            approvedAt: FIXED_NOW.toISOString(),
+            rejectedReason: null,
+            reversesPaymentId: null,
+            note: null,
+            allocations: [
+              {
+                id: ALLOC_ID_1,
+                kind: 'SHARE',
+                allocatedPaise: 10_000,
+                sessionShareId: SHARE_ID,
+                sessionId: SESSION_ID,
+                sessionTitle: 'Sunday Turf',
+                sessionDate: '2026-12-06',
+              },
+              {
+                id: ALLOC_ID_2,
+                kind: 'CREDIT',
+                allocatedPaise: 5_000,
+                sessionShareId: null,
+                sessionId: null,
+                sessionTitle: null,
+                sessionDate: null,
+              },
+            ],
+          },
+        ],
+        creditTransactions: [],
+      },
+    });
+
+    const ledger = PlayerLedgerDtoSchema.parse(await service.getPlayerLedger(USER_ID, PLAYER_ID));
+    expect(ledger.summary).toEqual({
+      totalSharesPaise: 25_000,
+      totalCreditAppliedPaise: 5_000,
+      totalPaidPaise: 10_000,
+      totalOutstandingPaise: 10_000,
+      creditBalancePaise: 5_000,
+      openShareCount: 1,
+    });
+    expect(ledger.payments[0]?.canReverse).toBe(true);
+
+    await expect(service.getPlayerLedger(OTHER_USER_ID, PLAYER_ID)).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+      statusCode: 404,
+    });
   });
 });

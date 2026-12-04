@@ -6,11 +6,13 @@ import {
   Loader2,
   Pencil,
   Phone,
+  ReceiptText,
   RefreshCw,
   ShieldCheck,
   UserPlus,
   Users,
 } from 'lucide-react';
+import Link from 'next/link';
 import { useState } from 'react';
 import { PlayerForm } from '@/components/organizer/player-form';
 import { Button } from '@/components/ui/button';
@@ -194,9 +196,12 @@ export function PlayerRoster({ groupId }: PlayerRosterProps) {
               >
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="truncate text-sm font-medium text-foreground">
+                    <Link
+                      href={`/players/${player.id}`}
+                      className="truncate text-sm font-medium text-foreground underline-offset-4 hover:text-primary hover:underline"
+                    >
                       {player.name}
-                    </span>
+                    </Link>
                     {player.isOrganizer ? (
                       <span className="inline-flex items-center gap-1 rounded-md bg-primary/10 px-1.5 py-0.5 text-[11px] font-medium text-primary">
                         <ShieldCheck className="size-3" />
@@ -222,6 +227,15 @@ export function PlayerRoster({ groupId }: PlayerRosterProps) {
                 </div>
 
                 <div className="flex shrink-0 items-center gap-1">
+                  <Link
+                    href={`/players/${player.id}`}
+                    aria-label={`View ledger for ${player.name}`}
+                    className="inline-flex h-7 items-center gap-1 rounded-md border border-border bg-background px-2 text-xs font-medium text-foreground shadow-xs transition-colors hover:bg-muted"
+                  >
+                    <ReceiptText className="size-3.5 text-muted-foreground" />
+                    <span>Ledger</span>
+                  </Link>
+
                   <Button
                     type="button"
                     variant="ghost"
